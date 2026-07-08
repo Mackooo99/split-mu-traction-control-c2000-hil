@@ -15,6 +15,7 @@
 *.opt
 *.cmd.genlibs
 *_linkInfo.xml
+stari_pokusaji
 
 # Generated makefiles
 makefile
