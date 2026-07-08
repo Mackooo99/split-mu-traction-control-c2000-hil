@@ -1,288 +1,1066 @@
-# System Overview
+# SMSM BigP 2-Inverter Vehicle Dynamics Model
 
-The **“4-drive” Typhoon HIL model** simulates a 4-wheel drive system with four independent single-phase inverters (one at each wheel: Front-Left _FL_, Front-Right _FR_, Rear-Left _RL_, Rear-Right _RR_), each driving a permanent-magnet DC (PMDC) motor. A 400 V Li-Ion battery feeds all inverters. The mechanical load on each wheel comes from a road-surface friction model that computes slip and tire forces. The key subsystems are:  
+Typhoon HIL schematic model for a simplified front-wheel-drive electric vehicle with two independently controlled PMSM/SMSM traction motors, one motor per driven front wheel.
 
-- **Battery/DC Bus (Root):** A 400 V Lithium-Ion battery (`Battery1`) and DC bus that powers all four inverters.  
-- **FL, FR, RL, RR Subsystems:** Each contains a *Single-Phase Inverter* and a *PMDC Motor*. The inverter takes the DC bus voltage and two digital control signals (one per leg) from the HIL’s digital inputs to generate a bipolar output. The PMDC motor receives the inverter output and produces mechanical torque and speed. Each PMDC block has a built-in current sensor (`Iarm`) and outputs like speed (ω, rad/s) and electrical torque (Te, N·m).  
-- **Road Surface Model (road_surface_model_fl):** Computes tire slip, friction coefficient, traction force, and load torque for the FL wheel (similar models exist internally or by symmetry for other wheels). Inputs are wheel linear speed (v_wheel), vehicle speed (v_vehicle), and a friction scale. Outputs include slip ratio, `µ` (road friction coefficient), friction force (Fx, N), and load torque (Tload, N·m).  
+Latest documented schematic:
 
-The subsystems interconnect as follows (illustrated in Mermaid below): each inverter is fed from the common DC bus; its outputs drive the motor. Each wheel’s motor speed feeds into the road model, which returns a torque load on the motor shaft.  TLM (transmission-line model) *Core Coupling* elements (not shown in detail) are used internally to connect front and rear axles for stability but can be considered internal to each wheel subsystem.
-
-```mermaid
-flowchart TB
-    Battery1["Battery1<br/>400 V Li-Ion"]
-
-    InverterFL["Inverter FL"]
-    InverterFR["Inverter FR"]
-    InverterRL["Inverter RL"]
-    InverterRR["Inverter RR"]
-
-    MotorFL["Motor FL<br/>PMDC"]
-    MotorFR["Motor FR<br/>PMDC"]
-    MotorRL["Motor RL<br/>PMDC"]
-    MotorRR["Motor RR<br/>PMDC"]
-
-    RoadFL["Road Surface Model FL"]
-    RoadFR["Road Surface Model FR"]
-    RoadRL["Road Surface Model RL"]
-    RoadRR["Road Surface Model RR"]
-
-    subgraph RootBus["DC Bus"]
-        Battery1 -->|"400 V DC"| InverterFL
-        Battery1 -->|"400 V DC"| InverterFR
-        Battery1 -->|"400 V DC"| InverterRL
-        Battery1 -->|"400 V DC"| InverterRR
-    end
-
-    InverterFL -->|"A1 A2 voltage"| MotorFL
-    InverterFR -->|"A1 A2 voltage"| MotorFR
-    InverterRL -->|"A1 A2 voltage"| MotorRL
-    InverterRR -->|"A1 A2 voltage"| MotorRR
-
-    MotorFL -->|"omega_FL rad_per_s"| RoadFL
-    RoadFL -->|"Tload_FL Nm"| MotorFL
-
-    MotorFR -->|"omega_FR rad_per_s"| RoadFR
-    RoadFR -->|"Tload_FR Nm"| MotorFR
-
-    MotorRL -->|"omega_RL rad_per_s"| RoadRL
-    RoadRL -->|"Tload_RL Nm"| MotorRL
-
-    MotorRR -->|"omega_RR rad_per_s"| RoadRR
-    RoadRR -->|"Tload_RR Nm"| MotorRR
+```text
+SMSM_bigP_2inv_controlled.tse
 ```
 
-The digital control chain is: the **microcontroller** generates two PWM/digital signals per inverter (one per switch leg). These are wired into the Typhoon HIL 404’s *Digital Inputs* (configured as “Digital Input Per Leg” for single-phase inverters). In simulation, these digital inputs drive the inverter model. On the HIL, digital outputs from the model can loop back to digital inputs if needed (TyphoonSim does internal DI/DO loopback).
+The model extends the original two-motor speed-control schematic by adding:
 
-## Front-Left (FL) Subsystem 
+- tire/road interaction through `road_surface_model`
+- longitudinal wheel slip calculation
+- road-friction scaling through `muFL` and `muFR`
+- longitudinal vehicle-speed integration
+- simplified yaw dynamics
+- slip/traction control
+- yaw/split-μ control
+- safety allocator that overrides driver/speed-loop torque demand through safe `iq` references
 
-- **Single-Phase Inverter (FL):**  A two-leg inverter block. Its inputs are: 
-  - **InA**: DC bus voltage (400 V from battery).  
-  - **A_in, B_in**: Gate signals (logic inputs, 0/1) controlling the lower/upper switches of the H-bridge. In practice these come from the MCU through HIL DI pins (e.g. DI1 = leg A, DI2 = leg B for FL).  
-  - **En**: Enable input (derived from control, usually high).  
-  - Its outputs are the H-bridge terminals: **pos_out**, **neg_out**. These connect to the PMDC motor terminals.
+---
 
-- **PMDC Motor (FL):** A permanent-magnet DC motor block. Key signals (with units) are:
-  - **Iarm (A):** Armature current (sensor output). 
-  - **omega_FL (rad/s):** Rotor angular speed (mechanical output).  
-  - **theta_FL (rad):** Rotor electrical angle (internal state).  
-  - **Te_FL (N·m):** Electromagnetic torque (output).  
-  - **TL_FL (N·m):** Load torque on the motor shaft (fed from Road model).  
-  - **Vbatt (V):** Battery voltage input (400 V). 
+## 1. High-level overview
 
-The FL inverter/motor sees the wheel radius (R = 0.3 m) and wheel normal force (Fz = 2943 N) in the road model. 
+The model represents a simplified electric vehicle with:
 
-**Signals:**  
-- _v_wheel_FL_ (m/s): Wheel linear speed, calculated as ω_FL·R.  
-- _slip_FL_ (unitless): Slip ratio = (v_wheel_FL – v_vehicle)/max(|v_vehicle|, v_min). Signed, in range [–1,1].  
-- _|slip_FL|_ (unitless): Absolute slip.  
-- _sign(slip_FL)_ (±1): Slip direction.  
-- _µ_FL_ (unitless): Friction coefficient from the tire model.  
-- _Fx_FL_ (N): Longitudinal friction force = µ_FL·Fz.  
-- _Tload_FL_ (N·m): Load torque on FL wheel = Fx_FL·R.  
-
-These outputs of the road model are fed back into the PMDC block as mechanical load torque. (The load torque opposes the motor’s torque when slip>0.) 
-
-Units summary (FL): 
-| Signal          | Units     |
-|-----------------|-----------|
-| v_wheel_FL      | m/s       |
-| v_vehicle (input) | m/s     |
-| slip_FL         | – (ratio) |
-| µ_FL            | – (coeff) |
-| Fx_FL           | N         |
-| Tload_FL        | N·m       |
-| ω_FL            | rad/s     |
-| Iarm (FL)       | A         |
-| Te_FL           | N·m       |
-| Vbattery        | V         |
-
-**Pins/Outputs:** In the HIL model, key signals from FL can be routed to HIL I/O: for example, the **FL.load** (shaft torque) is connected via a “From” block to an Analog Output (e.g. AO1). The road-model outputs (slip, µ, Fx, Tload) are visible in the SCADA panel.  (The exact AO channel numbers depend on the Typhoon output configuration.) 
-
-## Front-Right (FR) Subsystem 
-
-Structurally identical to FL but for the right side. Signals and units are the same form (labelled with FR). For example:
-- _ω_FR (rad/s)_, _Te_FR (N·m)_, _Iarm_FR (A)_, _v_wheel_FR (m/s)_, _slip_FR_, _µ_FR_, _Fx_FR (N)_, _Tload_FR (N·m)_.
-The HIL digital inputs for FR control might be DI3 and DI4 (assign one per leg of the FR inverter). The road-model for FR uses the same formulas (wheel R, Fz). 
-
-**Mermaid snippet for FL/FR:** 
-```mermaid
-flowchart LR
-  InverterFL --> MotorFL --> RoadFL -->|Tload| MotorFL
-  InverterFR --> MotorFR --> RoadFR -->|Tload| MotorFR
-  Battery --> InverterFL & InverterFR
+```text
+front-left wheel  <- PMSM/SMSM motor FL <- inverter FL <- FOC FL
+front-right wheel <- PMSM/SMSM motor FR <- inverter FR <- FOC FR
 ```
 
-## Rear-Left (RL) and Rear-Right (RR) Subsystems 
+The vehicle is front-wheel drive. Each front wheel is driven by its own synchronous motor and inverter. The left and right motors are controlled independently, which allows torque reduction per wheel when slip or yaw instability is detected.
 
-Similarly, the RL and RR subsystems each have a single-phase inverter and PMDC motor with identical structure. Signals (ω_RL, Iarm_RL, slip_RL, µ_RL, etc.) use the same units and interpretation as above. Example:
-- _ω_RL (rad/s)_, _Tload_RL (N·m)_, etc.
-Digital control for RL might use HIL DI5/DI6 and for RR DI7/DI8 (one pin per leg). The road model for RL/RR is conceptually the same (wheel radius and normal force assumed equal). 
-Mermaid:
-```mermaid
-flowchart LR
-  InverterRL --> MotorRL --> RoadRL -->|Tload| MotorRL
-  InverterRR --> MotorRR --> RoadRR -->|Tload| MotorRR
-  Battery --> InverterRL & InverterRR
-```
+The model focuses on:
 
-## Road Surface Model
+1. PMSM motor electrical and mechanical dynamics.
+2. Field-oriented control of both motors.
+3. Wheel speed and longitudinal slip.
+4. μ-slip tire-road interaction.
+5. Longitudinal vehicle speed.
+6. Simplified yaw dynamics caused by unequal left/right longitudinal forces.
+7. Traction control through slip reduction.
+8. Yaw/split-μ control through left/right torque reduction.
+9. Safety override over the driver's/speed controller's demanded `iq`.
 
-The `road_surface_model_fl` subsystem (and similarly for other wheels) computes tire slip and forces. Its inputs are:
-- **v_wheel (m/s):** Wheel linear velocity (ω·R).  
-- **v_vehicle (m/s):** Vehicle forward speed (model input).  
-- **µ_scale (–):** A scaling factor (0 to 1) for friction (to simulate different road grip).
+The main purpose of the model is to test whether the vehicle can remain stable when one or both driven wheels encounter a low-friction surface such as ice, water, or other low-μ road conditions.
 
-Internal parameters: wheel radius _R = 0.3 m_, normal load _Fz = 2943 N_, minimum vehicle speed _v_min = 0.5 m/s_ (to avoid division by zero). 
+---
 
-Key computations (see formulas below) produce outputs:
-- **slip (–):** `(v_wheel – v_vehicle)/max(|v_vehicle|, v_min)`, clamped to [–1,1].  
-- **abs_slip (–):** absolute value of slip.  
-- **sign (±1):** +1 if slip>0, –1 if slip<0, 0 if slip≈0.  
-- **µ_base (–):** Base tire friction curve from a lookup table (for slip vs. µ).  
-- **µ (–):** Scaled friction coefficient = µ_scale * µ_base(abs_slip).  
-- **Fx (N):** Longitudinal force = µ * Fz.  
-- **Tload (N·m):** Torque on wheel = Fx * R.  
-
-(These equations follow a standard tire slip model.) The load torque `Tload` is fed back to the PMDC motor as an opposing torque, and influences the motor’s speed in the next instant.
-
-## Signal Units and Pin Assignments
-
-Below is a summary of major signals from each subsystem, their meaning, units, and how they interface with the hardware:
-
-| Signal                      | Unit        | Source/Subsystem        | To Hardware                             |
-|-----------------------------|-------------|-------------------------|-----------------------------------------|
-| **Battery1 voltage (V)**    | V           | Root (Battery1)         | Internal (not directly I/O)             |
-| **Motor current (Iarm\_*)** | A           | Each PMDC block         | (Can be probed via ADC on MCU if needed)|
-| **Angular speed (ω\_*)**    | rad/s       | Each PMDC block         | (Not directly I/O in this model)        |
-| **Wheel speed (v\_wheel\_*)**| m/s        | Computed (ω·R)          | (SCADA shows v_wheel signals)           |
-| **Vehicle speed (v_vehicle)**| m/s        | SCADA input             | (From SCADA/UI into model)              |
-| **Slip (slip\_*)**          | – (ratio)   | Road model output       | (Shown in SCADA panel)                  |
-| **Slip sign (sign\_*)**     | ±1          | Road model output       | (Shown in SCADA panel)                  |
-| **Friction coeff. (µ\_*)**  | – (coeff)   | Road model output       | (Shown in SCADA panel)                  |
-| **Friction force (Fx\_*)**  | N           | Road model output       | (Shown in SCADA panel)                  |
-| **Load torque (Tload\_*)**  | N·m         | Road model output       | Often sent to AO (e.g. AO1 = FL load)   |
-
-(“\*” = replace with FL, FR, RL, RR accordingly.) In practice, each `Tload` (motor load torque) is connected to an analog output channel on the HIL (e.g. AO1=FL.Tload, AO2=FR.Tload, etc.) so the microcontroller can measure it via its ADC inputs if desired. The exact AO pin numbers depend on the Typhoon I/O configuration. 
-
-The **digital control pins** from the microcontroller connect to the HIL’s digital inputs.  For “Digital Input Per Leg” mode on a single-phase inverter, *two* DI pins are assigned (one for each leg). A typical mapping could be:  
-- DI1 = FL leg A, DI2 = FL leg B,  
-- DI3 = RL leg A, DI4 = RL leg B,  
-- DI5 = FR leg A, DI6 = FR leg B,  
-- DI7 = RR leg A, DI8 = RR leg B.  
-
-The microcontroller drives its GPIO outputs (set HIGH/LOW) according to the desired PWM gating. Those pins are wired to the HIL404 so that each high/low on DIx toggles the corresponding switch in the inverter model. (On the HIL404 hardware, these DI pins expect 0–5 V TTL signals. In TyphoonSim they loop back internally, but on hardware you connect them to the DUT.) 
-
-## Connection Diagram
-
-Below is a conceptual diagram of the signal flow between components. Rectangles are subsystems/blocks, arrows show signal/data flow. *(This is a schematic view, not a literal wiring diagram.)*
+## 2. Main architecture
 
 ```mermaid
 flowchart TD
-    Battery1[Battery 400V]
-    subgraph Motors
-      InverterFL["Inverter (FL)"]
-      MotorFL["PMDC Motor (FL)"]
-      InverterFR["Inverter (FR)"]
-      MotorFR["PMDC Motor (FR)"]
-      InverterRL["Inverter (RL)"]
-      MotorRL["PMDC Motor (RL)"]
-      InverterRR["Inverter (RR)"]
-      MotorRR["PMDC Motor (RR)"]
-    end
-    subgraph RoadModel
-      RoadFL["Road Model (FL)"]
-      RoadFR["Road Model (FR)"]
-      RoadRL["Road Model (RL)"]
-      RoadRR["Road Model (RR)"]
-    end
-    Battery1 --> InverterFL
-    Battery1 --> InverterFR
-    Battery1 --> InverterRL
-    Battery1 --> InverterRR
-    InverterFL --> MotorFL
-    InverterFR --> MotorFR
-    InverterRL --> MotorRL
-    InverterRR --> MotorRR
-    MotorFL -- ω_FL --> RoadFL
-    RoadFL -- Tload_FL --> MotorFL
-    MotorFR -- ω_FR --> RoadFR
-    RoadFR -- Tload_FR --> MotorFR
-    MotorRL -- ω_RL --> RoadRL
-    RoadRL -- Tload_RL --> MotorRL
-    MotorRR -- ω_RR --> RoadRR
-    RoadRR -- Tload_RR --> MotorRR
-    %% Digital control arrows (MCU -> Inverters)
-    MCUMCU["Microcontroller"] -.-> InverterFL
-    MCUMCU -.-> InverterFR
-    MCUMCU -.-> InverterRL
-    MCUMCU -.-> InverterRR
+    Driver["SCADA speed reference<br/>nr / nr1"] --> SpeedPI["Speed PI controllers"]
+    SpeedPI --> iqDriver["iq_driver_FL / iq_driver_FR"]
+
+    iqDriver --> Alloc["safety allocator"]
+
+    MotorFL["PMSM FL"] --> Road["road_surface_model"]
+    MotorFR["PMSM FR"] --> Road
+
+    Road --> TloadFL["Tload_FL / fl load"]
+    Road --> TloadFR["Tload_FR / fr load"]
+
+    TloadFL --> MotorFL
+    TloadFR --> MotorFR
+
+    Road --> SlipFL["slip_FL"]
+    Road --> SlipFR["slip_FR"]
+    Road --> FxFL["Fx_FL"]
+    Road --> FxFR["Fx_FR"]
+    Road --> Vveh["v_vehicle"]
+    Road --> MuFL["muFL"]
+    Road --> MuFR["muFR"]
+
+    FxFL --> YawModel["yaw_model"]
+    FxFR --> YawModel
+
+    YawModel --> YawRate["yaw_rate"]
+    YawModel --> YawAngle["yaw_angle"]
+
+    SlipFL --> SlipCtrl["slip_controller"]
+    SlipFR --> SlipCtrl
+
+    FxFL --> YawCtrl["yaw_controller"]
+    FxFR --> YawCtrl
+    YawRate --> YawCtrl
+    YawAngle --> YawCtrl
+
+    SlipCtrl --> dSlip["delta_iq_slip_FL / FR"]
+    YawCtrl --> dYaw["delta_iq_yaw_FL / FR"]
+
+    dSlip --> Alloc
+    dYaw --> Alloc
+
+    Alloc --> iqSafeFL["iq_ref_FL_safe"]
+    Alloc --> iqSafeFR["iq_ref_FR_safe"]
+
+    iqSafeFL --> FOCFL["FOC FL"]
+    iqSafeFR --> FOCFR["FOC FR"]
+
+    FOCFL --> SVMFL["SVM FL"]
+    FOCFR --> SVMFR["SVM FR"]
+
+    SVMFL --> InvFL["Three Phase Inverter FL"]
+    SVMFR --> InvFR["Three Phase Inverter FR"]
+
+    InvFL --> MotorFL
+    InvFR --> MotorFR
 ```
 
-**Figure:** Block-flow of the 4WD model. (Dotted arrows: digital gate signals from MCU to each inverter.)
+---
 
-## Code Composer Project Structure
+## 3. Main schematic subsystems
 
-The microcontroller firmware (in the Code Composer project) is organized as follows:
+### 3.1 PMSM motors
 
-- **`main.c` (or equivalent):** The entry point. It calls system initialization routines and then enters the infinite `while(1)` loop. Typically, initialization includes:  
-  - `InitSysCtrl()`, `InitGpio()`, `InitAdc()`, `InitPwm()` (or HAL equivalents) to configure clocks, pins, ADC channels, PWM modules, etc.  
-  - Timer interrupt setup for a fixed control rate (e.g. a periodic CPU timer or PWM interrupt).  
-  - Enable interrupts globally.
+Components:
 
-- **Interrupt Service Routines (ISRs):** The main control algorithms run in an ISR triggered by a timer or PWM event. For example:  
-  ```c
-  __interrupt void controlISR(void)
-  {
-      // (1) Read ADC measurements (e.g. armature currents via ADC, if any).
-      // (2) Compute control law (e.g. PI controller, estimation algorithm, etc.).
-      // (3) Update PWM duty registers to adjust switch pulses.
-      // (4) Acknowledge/clear interrupt flag.
-  }
-  ```
-  This ISR runs at a fixed rate (e.g. 10 kHz) to update the switching signals. 
+```text
+FR
+FL
+```
 
-- **Main Loop (`while(1)`):** In a typical fast motor control setup, the main loop does minimal work (e.g. background housekeeping, toggling LEDs, or updating CAN/UART). Most of the action is in ISRs. If sensor readings or user commands must be processed, this can occur in main or via other interrupts. 
+Both are `Three Phase Permanent Magnet Synchronous Machine` components.
 
-- **Pin Initialization:** In startup code, GPIO pins are configured. For example (pseudocode for a TI device):  
-  ```c
-  // Configure PWM pins for inverter (if PWM used) or general outputs for digital gating:
-  GPIO_setPinConfig(GPIO_0_GPIO0); // e.g. set P0 as digital output
-  GpioDataRegs.GPACLEAR.bit.GPIO0 = 1; // initialize to 0
-  // Repeat for each control pin: FL_legA, FL_legB, ..., RR_legB.
+Important motor parameters are initialized in `model_init`:
 
-  // Configure ADC pins if reading any analog signals
-  GPIO_setPinConfig(ADCINA0); // e.g. A0 for Iarm sensing
-  ```
+```python
+Udc = 600
+n = 2809
+Rs0 = 24.88e-3
+Ld = 0.59e-3
+Lq = 1.75e-3
+P = 4
+Fpm = 0.243
+J = 1
+```
 
-- **Sending Control to HIL (Digital Output):** To drive the inverter, the firmware writes to its digital output pins. On a TI C2000, for example:
-  ```c
-  // Example: set FL leg A ON, FL leg B OFF:
-  GpioDataRegs.GPASET.bit.GPIO0 = 1;  // drive corresponding DI pin high
-  GpioDataRegs.GPACLEAR.bit.GPIO1 = 1; // drive other leg low
-  ```
-  These GPIO pins must be physically wired (on the HIL or connector) to the HIL404 digital input pins (e.g. HIL DI1 and DI2 for FL). In Typhoon HIL mode, setting a digital output line high simulates a gate ON.
+The model enables:
 
-- **Interrupts and ADC:** Set up the ADC to sample armature currents or other sensors, triggered by the PWM timer. In the ISR, read ADC values and compute motor control (or estimation).
+```text
+electromagnetic torque output
+mechanical speed output
+mechanical angle output
+model load torque input
+```
 
-- **HIL404 Digital Input Mapping:** On the HIL404 hardware, the digital input pins (DI1–DI32) are labeled. For example, to use “Digital Input per leg” mode for single-phase, assign DI1 and DI2 to the legs of one inverter. The firmware’s digital outputs must drive the pins wired to those DI. The Typhoon model then reads DI1–DI8 as the inverter gate inputs. 
+The mechanical load torque is not fixed. It is supplied by `road_surface_model` through:
 
-For **switching a leg via HIL**: Typhoon documentation notes that for internal simulation, DI pins loop back to DO (any digital output appears on the same-numbered digital input). But on real HIL hardware, the MCU must drive the DI pins explicitly.
+```text
+road_surface_model.fl load -> FL.load_in
+road_surface_model.fr load -> FR.load_in
+```
 
-## SCADA and Code Connection
+---
 
-- The Typhoon SCADA panel is used to set input parameters: e.g. **vehicle speed** (`v_vehicle`) and friction scale (`µ_scale`) via sliders. These write into the model before/during simulation.  
-- SCADA plots key signals (slip, µ, Tload, etc.) for debugging. 
+### 3.2 Three-phase inverters
 
-- In code, you do *not* program SCADA – you program the microcontroller firmware. SCADA is only for simulation interface. 
+Components:
 
-- The Typhoon `hil.model_read()` and `hil.model_write()` calls in the SCADA C-scripts link UI widgets to model variables (e.g. `hil.model_write("road_surface_model_fl.v_vehicle", value)`). This is separate from the MCU code.
+```text
+Trofazni invertor
+Trofazni invertor1
+```
 
-## Summary
+The inverters use internal modulation:
 
-This README has outlined the structure of the Typhoon **4-drive** model and the accompanying MCU project. Each wheel’s inverter–motor subsystem produces and measures quantities (speed, torque, current) in specific units (rad/s, N·m, A, etc.). The road model produces tire slip and forces (unitless slip, N·m torque). 
+```text
+ctrl_src = Internal modulator
+```
 
-On the hardware side, the microcontroller code must initialize the CPU peripherals (timers, ADCs, PWM or GPIO) and implement a control ISR for the PWM signals. Two GPIO outputs per inverter (one per leg) should be wired to the HIL404’s digital input pins (configured as “per-leg” control). The firmware’s main loop runs the rest of the application (status, communication), while the real-time control happens in interrupts. 
+The FOC/SVM logic generates the modulating signals:
 
-This document should provide sufficient context for a developer (or an AI agent) to understand how the Typhoon model is structured and how the firmware should interface with it. The inverter control loop is centered around setting digital outputs (HIL DIs) to drive the simulated switches, and (optionally) reading analog feedback via ADCs mapped to the HIL AOs. From here, the firmware can be developed or extended to complete the motor control and parameter estimation tasks.  
+```text
+InA
+InB
+InC
+```
 
+The enable signal is shared through the SCADA input `EI` and is observed through:
+
+```text
+En_FR
+En_FL
+```
+
+---
+
+### 3.3 Motor control subsystems
+
+The model contains two motor-control branches:
+
+```text
+Subsystem5 -> FR motor control
+Subsystem4 -> FL motor control
+```
+
+Each branch implements:
+
+1. speed reference input
+2. measured speed feedback
+3. speed PI regulator
+4. `iq` reference generation
+5. `d/q` current control
+6. decoupling/feedforward terms
+7. inverse transformation
+8. SVM modulation
+
+The speed references are:
+
+```text
+FR speed reference: nr
+FL speed reference: nr1
+```
+
+The speed controller outputs are:
+
+```text
+FR driver torque/current demand: iqr / iq_driver_FR
+FL driver torque/current demand: iqr1 / iq_driver_FL
+```
+
+After the safety allocator, the q-axis references become:
+
+```text
+FR safe q-current reference: iq_ref_FR_safe
+FL safe q-current reference: iq_ref_FL_safe
+```
+
+---
+
+### 3.4 road_surface_model
+
+This subsystem connects motor dynamics to vehicle/wheel-road dynamics.
+
+Inputs:
+
+```text
+omega_FL
+omega_FR
+```
+
+Outputs:
+
+```text
+fl load
+fr load
+slip_FL
+slip_FR
+v_vehicle
+muFL
+muFR
+Fx_FL
+Fx_FR
+```
+
+Main calculations:
+
+#### Wheel peripheral speed
+
+```text
+v_wheel_FL = omega_FL * Gain_v_wheel
+v_wheel_FR = omega_FR * Gain_v_wheel
+```
+
+where:
+
+```python
+Gain_v_wheel = Rw / ig
+Rw = 0.30
+ig = 10.0
+```
+
+#### Slip ratio
+
+For each wheel:
+
+```text
+slip = (v_wheel - v_vehicle) / max(abs(v_vehicle), abs(v_wheel), 0.10)
+```
+
+Then slip is saturated to:
+
+```text
+-1 <= slip <= 1
+```
+
+#### μ-slip curve
+
+The lookup table is:
+
+```text
+slip: [0, 0.02, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50, 1.00]
+mu:   [0, 0.25, 0.55, 0.90, 1.00, 0.95, 0.80, 0.60, 0.40]
+```
+
+This means the longitudinal friction coefficient reaches its maximum around:
+
+```text
+slip ≈ 0.15
+```
+
+The SCADA friction scalars are:
+
+```text
+mu_scalefl -> muFL
+mu_scalefr -> muFR
+```
+
+#### Longitudinal tire force
+
+For each front wheel:
+
+```text
+Fx = mu(slip) * mu_scale * Fz * sign(slip)
+```
+
+#### Load torque returned to motor
+
+```text
+Tload = Fx * Gain_Rw_Tload
+```
+
+where:
+
+```python
+Gain_Rw_Tload = Rw / (ig * eta_g)
+eta_g = 0.95
+```
+
+#### Longitudinal vehicle speed
+
+The road model sums front-wheel longitudinal forces:
+
+```text
+F_total = Fx_FL + Fx_FR
+```
+
+and integrates:
+
+```text
+a_vehicle = F_total / m
+v_vehicle = integral(a_vehicle)
+```
+
+Vehicle mass:
+
+```python
+m = 1200.0
+```
+
+---
+
+### 3.5 yaw_model
+
+The yaw model is a minimal longitudinal-yaw model. It does not include lateral tire dynamics, steering, side-slip angle, or rear-wheel dynamics.
+
+Inputs:
+
+```text
+Fx_FL
+Fx_FR
+```
+
+Main equation:
+
+```text
+Mz = tf/2 * (Fx_FR - Fx_FL)
+```
+
+Yaw dynamics:
+
+```text
+yaw_rate_dot = (Mz - cyaw * yaw_rate) / Iz
+yaw_angle_dot = yaw_rate
+```
+
+Parameters:
+
+```python
+tf = 1.55
+Iz = 1800.0
+cyaw = 300.0
+```
+
+Outputs:
+
+```text
+yaw_rate
+yaw_angle
+```
+
+Interpretation:
+
+- If `Fx_FR > Fx_FL`, then `Mz > 0`.
+- If `Fx_FL > Fx_FR`, then `Mz < 0`.
+- If `Fx_FL ≈ Fx_FR`, then yaw moment is approximately zero.
+
+---
+
+### 3.6 slip_controller
+
+The slip controller detects excessive wheel slip and requests q-current reduction.
+
+Inputs:
+
+```text
+slip_FL
+slip_FR
+```
+
+Outputs:
+
+```text
+delta_iq_slip_FL
+delta_iq_slip_FR
+tc_active
+```
+
+Current implemented logic uses hysteresis.
+
+Controller parameters:
+
+```c
+lambda_ref = 0.12
+lambda_on  = 0.14
+lambda_off = 0.125
+Kslip_iq   = 120.0
+```
+
+Behavior:
+
+```text
+TC turns ON  when slip > 0.14
+TC turns OFF when slip < 0.125
+```
+
+When active:
+
+```text
+delta_iq_slip = Kslip_iq * max(0, slip - lambda_ref)
+```
+
+The hysteresis was added to prevent chattering around the slip threshold.
+
+---
+
+### 3.7 yaw_controller
+
+The yaw controller requests torque reduction on the side that produces excessive yaw moment.
+
+Inputs:
+
+```text
+Fx_FL
+Fx_FR
+yaw_rate
+yaw_angle
+```
+
+Outputs:
+
+```text
+delta_iq_yaw_FL
+delta_iq_yaw_FR
+yaw_active
+```
+
+Main logic:
+
+```c
+yaw_metric = Kyaw_r * yaw_rate + Kyaw_psi * yaw_angle
+```
+
+Parameters:
+
+```c
+Kyaw_r = 80.0
+Kyaw_psi = 30.0
+Kforce_iq = 0.002
+yaw_dead = 0.02
+force_dead = 100.0
+```
+
+If yaw is positive:
+
+```text
+reduce FR torque
+```
+
+If yaw is negative:
+
+```text
+reduce FL torque
+```
+
+Additionally, the controller uses force imbalance:
+
+```text
+Fx_diff = Fx_FR - Fx_FL
+```
+
+If `Fx_FR > Fx_FL`, it requests reduction on FR.
+
+If `Fx_FL > Fx_FR`, it requests reduction on FL.
+
+---
+
+### 3.8 safety allocator
+
+The safety allocator combines driver/speed-loop demand with slip and yaw reductions.
+
+Inputs:
+
+```text
+iq_driver_FL
+iq_driver_FR
+delta_iq_slip_FL
+delta_iq_slip_FR
+delta_iq_yaw_FL
+delta_iq_yaw_FR
+tc_active
+yaw_active
+```
+
+Outputs:
+
+```text
+iq_ref_FL_safe
+iq_ref_FR_safe
+safety_active
+```
+
+The allocator implements reduction-only behavior:
+
+```text
+iq_ref_FL_safe = iq_driver_FL - delta_iq_slip_FL - delta_iq_yaw_FL
+iq_ref_FR_safe = iq_driver_FR - delta_iq_slip_FR - delta_iq_yaw_FR
+```
+
+with saturation:
+
+```text
+0 <= iq_ref_safe <= iq_driver
+```
+
+This means the safety system can reduce positive motor torque, but it cannot command additional acceleration beyond the speed controller demand.
+
+Current limitation:
+
+```text
+Negative q-current / regenerative braking is not supported by this allocator version.
+```
+
+If `iq_driver` becomes negative, the safe reference is clipped to zero.
+
+---
+
+## 4. What is modeled
+
+### Modeled
+
+| Area | Included |
+|---|---|
+| PMSM motor electrical dynamics | yes |
+| PMSM mechanical dynamics | yes |
+| Three-phase inverter | yes |
+| FOC / vector control | yes |
+| Speed PI control | yes |
+| d-axis and q-axis current PI control | yes |
+| SVM modulation | yes |
+| Wheel peripheral speed | yes |
+| Gear ratio between motor and wheel | yes |
+| Longitudinal slip ratio | yes |
+| μ-slip tire-road curve | yes |
+| Different left/right road friction | yes |
+| Longitudinal tire force | yes |
+| Load torque feedback to motors | yes |
+| Longitudinal vehicle speed | yes |
+| Simplified yaw moment from left/right force difference | yes |
+| Yaw rate and yaw angle | yes |
+| Slip/traction control | yes |
+| Yaw/split-μ torque reduction | yes |
+| Safety allocator | yes |
+| SCADA road-friction inputs | yes |
+| SCADA inverter enable | yes |
+
+---
+
+## 5. How control works
+
+The model has a hierarchical control structure.
+
+### 5.1 Normal operating mode
+
+When no slip or yaw instability is detected:
+
+```text
+iq_ref_FL_safe = iq_driver_FL
+iq_ref_FR_safe = iq_driver_FR
+```
+
+The safety allocator behaves like a pass-through.
+
+The speed regulators determine the required q-axis current. The current controllers then drive the motors through FOC and SVM.
+
+---
+
+### 5.2 Slip-control mode
+
+When one wheel exceeds the slip threshold:
+
+```text
+slip > 0.14
+```
+
+the slip controller activates and calculates:
+
+```text
+delta_iq_slip = 120 * max(0, slip - 0.12)
+```
+
+This reduction is sent to the allocator.
+
+Example:
+
+```text
+if slip_FL is too high:
+    delta_iq_slip_FL > 0
+    iq_ref_FL_safe decreases
+    iq_meas_FL decreases
+    Te_FL decreases
+    slip_FL should reduce or settle near the useful slip region
+```
+
+---
+
+### 5.3 Yaw/split-μ mode
+
+When left and right tire forces are different:
+
+```text
+Fx_FR != Fx_FL
+```
+
+the vehicle receives a yaw moment:
+
+```text
+Mz = tf/2 * (Fx_FR - Fx_FL)
+```
+
+The yaw controller reduces the motor torque on the side causing excessive yaw.
+
+Example for split-μ:
+
+```text
+muFL low, muFR high
+```
+
+Expected behavior:
+
+```text
+FL wheel may slip -> reduce FL through slip_controller
+FR produces larger force -> reduce FR through yaw_controller
+```
+
+This protects straight-line stability by reducing the left/right force imbalance.
+
+---
+
+### 5.4 Safety override
+
+The safety allocator gives priority to slip/yaw safety over the driver's/speed-loop demand.
+
+Conceptually:
+
+```text
+driver/speed loop asks for torque
+safety layer checks slip and yaw
+safety layer may reduce torque
+FOC tracks the reduced safe current reference
+```
+
+This matches the intended safety behavior:
+
+```text
+The driver can request acceleration,
+but traction/yaw control may reduce motor torque to prevent instability.
+```
+
+---
+
+## 6. Probe signal documentation
+
+This section documents the Probe signals currently present in the latest `.tse` file.
+
+### 6.1 Top-level / vehicle-level probes
+
+| Probe | Meaning |
+|---|---|
+| `v_vehicle` | Longitudinal vehicle speed from `road_surface_model`. |
+| `muFL` | Effective road-friction coefficient/scaling on front-left wheel after μ-slip lookup and SCADA scaling. |
+| `muFR` | Effective road-friction coefficient/scaling on front-right wheel after μ-slip lookup and SCADA scaling. |
+| `Fx_FL` | Longitudinal tire force generated by front-left wheel. |
+| `Fx_FR` | Longitudinal tire force generated by front-right wheel. |
+| `yaw_rate` | Vehicle yaw rate from `yaw_model`. |
+| `yaw_angle` | Integrated yaw angle from `yaw_model`. |
+| `iq_driver_FL` | q-axis current demand from FL speed regulator before safety reduction. |
+| `iq_driver_FR` | q-axis current demand from FR speed regulator before safety reduction. |
+| `iq_ref_FL_safe` | Final safe q-axis current reference for FL after safety allocation. |
+| `iq_ref_FR_safe` | Final safe q-axis current reference for FR after safety allocation. |
+| `delta_iq_slip_FL` | q-current reduction request associated with FL slip control. |
+| `delta_iq_slip_FR` | q-current reduction request associated with FR slip control. |
+| `tc_active` | Traction/slip controller active flag. |
+| `yaw_active` | Yaw/split-μ controller active flag. |
+| `safety_active` | Safety allocator active flag; true if TC or yaw branch is active. |
+| `Tload_FL` | Load torque returned from road model to FL motor. |
+| `Tload_FR` | Load torque returned from road model to FR motor. |
+| `Te_FL` | Electromagnetic torque of FL motor. |
+| `Te_FR` | Electromagnetic torque of FR motor. |
+| `En_FL` | Enable signal applied to FL inverter. |
+| `En_FR` | Enable signal applied to FR inverter. |
+
+Recommended additional derived metric:
+
+```text
+Iq_cut_FL = iq_driver_FL - iq_ref_FL_safe
+Iq_cut_FR = iq_driver_FR - iq_ref_FR_safe
+```
+
+This is often the most reliable way to quantify actual safety intervention.
+
+---
+
+### 6.2 Root-level motor probes
+
+| Probe | Meaning |
+|---|---|
+| `theta` | Electrical rotor angle for FR branch, obtained from mechanical angle multiplied by pole pairs. |
+| `theta1` | Electrical rotor angle for FL branch, obtained from mechanical angle multiplied by pole pairs. |
+| `P` | Mechanical power proxy for FR branch, computed from torque and speed. |
+| `P1` | Mechanical power proxy for FL branch, computed from torque and speed. |
+
+---
+
+### 6.3 FL controller probes
+
+These are inside `Subsystem4`, the FL motor-control branch.
+
+| Probe | Meaning |
+|---|---|
+| `Nr` | FL speed reference from SCADA input `nr1`. |
+| `n` | FL normalized measured speed feedback. |
+| `Iqr` | FL q-axis current reference before/inside current-loop path. |
+| `iqr1` | FL q-axis current reference/tag signal. |
+| `Iq` | FL measured q-axis current. |
+| `iq_meas_FL` | FL measured q-axis current, clearer duplicate probe. |
+| `Id1` | FL measured d-axis current. |
+| `id_meas_FL` | FL measured d-axis current, clearer duplicate probe. |
+| `Idr` | FL d-axis current reference. |
+| `Uqm1` | FL q-axis voltage/control output before modulation. |
+| `Udm1` | FL d-axis voltage/control output before modulation. |
+| `PIq` | FL q-axis PI/control diagnostic signal. |
+| `PIq1` | FL q-axis PI/control diagnostic signal after/inside modulation path. |
+| `Uma1` | FL phase/modulation signal A. |
+| `Umb1` | FL phase/modulation signal B. |
+| `Umc1` | FL phase/modulation signal C. |
+
+---
+
+### 6.4 FR controller probes
+
+These are inside `Subsystem5`, the FR motor-control branch.
+
+| Probe | Meaning |
+|---|---|
+| `Nr1` | FR speed reference from SCADA input `nr`. |
+| `n1` | FR normalized measured speed feedback. |
+| `Iqr1` | FR q-axis current reference before/inside current-loop path. |
+| `iqr` | FR q-axis current reference/tag signal. |
+| `Iq1` | FR measured q-axis current. |
+| `iq_meas_FR` | FR measured q-axis current, clearer duplicate probe. |
+| `Id` | FR measured d-axis current. |
+| `id_meas_FR` | FR measured d-axis current, clearer duplicate probe. |
+| `Idr1` | FR d-axis current reference. |
+| `Uqm` | FR q-axis voltage/control output before modulation. |
+| `Udm` | FR d-axis voltage/control output before modulation. |
+| `PIq2` | FR q-axis PI/control diagnostic signal. |
+| `PIq3` | FR q-axis PI/control diagnostic signal after/inside modulation path. |
+| `Uma` | FR phase/modulation signal A. |
+| `Umb` | FR phase/modulation signal B. |
+| `Umc` | FR phase/modulation signal C. |
+
+---
+
+### 6.5 road_surface_model probes
+
+These are inside `road_surface_model`.
+
+| Probe | Meaning |
+|---|---|
+| `v_wheel_fl` | Front-left wheel peripheral speed calculated from motor speed and gear ratio. |
+| `v_wheel_FR` | Front-right wheel peripheral speed calculated from motor speed and gear ratio. |
+| `slip_fl` | Front-left longitudinal slip ratio. |
+| `slip_fr` | Front-right longitudinal slip ratio. |
+| `mu_FL` | FL effective tire-road friction value used for force calculation. |
+| `mu_FR` | FR effective tire-road friction value used for force calculation. |
+| `fl_load` | Load torque sent from road model to FL motor. |
+| `fr_load` | Load torque sent from road model to FR motor. |
+| `v_vehicle_` | Internal longitudinal vehicle-speed signal. |
+| `muscale_test_fl` | Diagnostic probe for the FL SCADA μ scaling input. |
+
+---
+
+## 7. Typical test scenarios
+
+### 7.1 Symmetric low-μ traction test
+
+Purpose: test slip regulation without yaw.
+
+```text
+0.00–0.40 s:
+    muFL = high
+    muFR = high
+
+0.40–0.80 s:
+    muFL = low
+    muFR = low
+```
+
+Expected:
+
+```text
+slip_FL ≈ slip_FR
+Fx_FL ≈ Fx_FR
+yaw_rate ≈ 0
+tc_active = 1 during low-μ interval
+iq_ref_FL_safe and iq_ref_FR_safe decrease together
+```
+
+---
+
+### 7.2 Split-μ yaw test
+
+Purpose: test yaw/split-μ regulation.
+
+```text
+0.00–0.40 s:
+    muFL = high
+    muFR = high
+
+0.40–1.20 s:
+    muFL = low
+    muFR = high
+```
+
+Expected:
+
+```text
+slip_FL increases
+Fx_FR > Fx_FL
+yaw_rate starts changing
+delta_iq_slip_FL activates
+delta_iq_yaw_FR activates
+iq_ref_FL_safe decreases
+iq_ref_FR_safe also decreases to reduce yaw moment
+```
+
+Mirrored version:
+
+```text
+muFL = high
+muFR = low
+```
+
+Expected mirrored response:
+
+```text
+slip_FR increases
+delta_iq_slip_FR activates
+delta_iq_yaw_FL activates
+yaw direction reverses
+```
+
+---
+
+## 8. Performance metrics
+
+Useful metrics for evaluating regulation:
+
+### Slip metrics
+
+```text
+slip_peak_FL
+slip_peak_FR
+slip_RMSE_to_target
+slip_settling_time
+time_inside_0.15_plus_minus_0.02_band
+```
+
+### Yaw metrics
+
+```text
+yaw_rate_peak
+yaw_angle_peak
+yaw_rate_settling_time
+final_yaw_angle
+```
+
+### Force-balance metrics
+
+```text
+Delta_Fx = Fx_FR - Fx_FL
+Delta_Fx_RMS
+Delta_Fx_peak
+Mz = tf/2 * Delta_Fx
+```
+
+### Current-control metrics
+
+```text
+iq_tracking_error_FL = iq_ref_FL_safe - iq_meas_FL
+iq_tracking_error_FR = iq_ref_FR_safe - iq_meas_FR
+iq_tracking_RMSE_FL
+iq_tracking_RMSE_FR
+```
+
+### Intervention metrics
+
+```text
+Iq_cut_FL = iq_driver_FL - iq_ref_FL_safe
+Iq_cut_FR = iq_driver_FR - iq_ref_FR_safe
+tc_active transition count
+yaw_active transition count
+safety_active transition count
+```
+
+---
+
+## 9. Known behavior from testing
+
+Based on recent test captures:
+
+- The wiring from `safety_allocator` to q-current loops is working.
+- The hysteresis version of `slip_controller` significantly reduces `tc_active` and `safety_active` chattering.
+- Symmetric low-μ tests show good slip regulation near `0.15`.
+- In symmetric low-μ tests, left/right force balance is very good and yaw remains near zero.
+- Split-μ and stress tests remain bounded, but yaw damping is weaker than slip regulation.
+- The current controller tracks smooth `iq_ref_safe` well.
+- When references are switched aggressively, tracking error increases because the reference itself switches quickly.
+- The current allocator does not support negative torque / regenerative braking.
+
+---
+
+## 10. Important implementation notes
+
+### FL/FR signal mapping
+
+The model uses some historical naming from earlier development. For clarity:
+
+```text
+FR:
+    component: FR
+    inverter: Trofazni invertor
+    speed reference: nr
+    measured q-current: iq / iq_meas_FR
+    safe q-current reference: iq_ref_FR_safe
+
+FL:
+    component: FL
+    inverter: Trofazni invertor1
+    speed reference: nr1
+    measured q-current: iq1 / iq_meas_FL
+    safe q-current reference: iq_ref_FL_safe
+```
+
+### Recommended logging names
+
+When exporting data, prefer these clearer names:
+
+```text
+iq_meas_FL
+iq_meas_FR
+id_meas_FL
+id_meas_FR
+Te_FL
+Te_FR
+Tload_FL
+Tload_FR
+iq_driver_FL
+iq_driver_FR
+iq_ref_FL_safe
+iq_ref_FR_safe
+Fx_FL
+Fx_FR
+slip_FL
+slip_FR
+yaw_rate
+yaw_angle
+muFL
+muFR
+tc_active
+yaw_active
+safety_active
+```
+
+### Current limitation of allocator
+
+The safety allocator currently clips negative `iq` to zero. This means it is designed for traction reduction during acceleration, not active braking or regenerative yaw control.
+
+Future allocator versions may add:
+
+```text
+iq_min < 0
+regenerative braking support
+active counter-yaw torque
+anti-windup coupling to speed PI
+```
+
+---
+
+## 11. Repository contents suggestion
+
+Recommended repository structure:
+
+```text
+.
+├── README.md
+├── SMSM_bigP_2inv_controlled.tse
+├── tests/
+│   ├── symmetric_low_mu/
+│   ├── split_mu_fl_low/
+│   └── split_mu_fr_low/
+├── scripts/
+│   └── analyze_hil_capture.py
+└── docs/
+    └── model_notes.md
+```
+
+---
+
+## 12. Summary
+
+This model is a Typhoon HIL schematic for testing traction and yaw stability of a simplified front-wheel-drive electric vehicle with two independently controlled PMSM motors.
+
+The key control idea is:
+
+```text
+speed controller requests torque/current
+slip controller detects excessive wheel slip
+yaw controller detects force/yaw imbalance
+safety allocator reduces motor q-current references
+FOC tracks the safe references
+road model updates slip, tire forces, vehicle speed, and yaw
+```
+
+The model is useful for studying:
+
+- traction loss on low-friction surfaces
+- split-μ behavior
+- independent left/right torque reduction
+- yaw caused by unequal longitudinal forces
+- interaction between wheel slip and vehicle yaw
+- basic stability logic for electric front-wheel-drive vehicles
