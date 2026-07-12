@@ -8,7 +8,6 @@ static ControllerState g_controller_state;
 
 volatile ControllerInputs g_inputs;
 volatile ControllerOutputs g_outputs;
-
 volatile uint32_t g_isr_count = 0U;
 
 __interrupt void controlISR(void);
@@ -27,15 +26,15 @@ int main(void)
     Interrupt_register(INT_ADCA1, &controlISR);
     Interrupt_enable(INT_ADCA1);
 
+    /* Start ePWM/ADC triggering only after the ISR is installed. */
+    HardwareIO_start();
+
     EINT;
     ERTM;
 
     while (1)
     {
-        /*
-         * Background loop.
-         * Real-time control runs inside controlISR().
-         */
+        /* Real-time control runs inside controlISR(). */
     }
 }
 
@@ -55,9 +54,7 @@ __interrupt void controlISR(void)
 
     HardwareIO_writeOutputs(&outputs);
 
-    /*
-     * Kopije za CCS Watch/debugging.
-     */
+    /* Copies for CCS Watch/debugging. */
     g_inputs = inputs;
     g_outputs = outputs;
 

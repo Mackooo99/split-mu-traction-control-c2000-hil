@@ -64,6 +64,22 @@ static uint16_t validateInputs(const ControllerInputs *inputs)
     }
 
     if (isFiniteAndInRange(
+            inputs->yaw_rate_ref_rad_s,
+            YAW_RATE_MIN_RAD_S,
+            YAW_RATE_MAX_RAD_S) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_YAW_RATE_REF;
+    }
+
+    if (isFiniteAndInRange(
+            inputs->yaw_angle_ref_rad,
+            YAW_ANGLE_MIN_RAD,
+            YAW_ANGLE_MAX_RAD) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_YAW_ANGLE_REF;
+    }
+
+    if (isFiniteAndInRange(
             inputs->iq_driver_fl_a,
             IQ_MIN_A,
             IQ_MAX_A) == 0U)
@@ -89,6 +105,15 @@ static void clearOutputs(ControllerOutputs *outputs)
 
     outputs->delta_iq_yaw_fl_a = 0.0f;
     outputs->delta_iq_yaw_fr_a = 0.0f;
+    outputs->delta_iq_yaw_signed_a = 0.0f;
+
+    outputs->yaw_rate_filtered_rad_s = 0.0f;
+    outputs->yaw_angle_filtered_rad = 0.0f;
+    outputs->yaw_rate_error_rad_s = 0.0f;
+    outputs->yaw_angle_error_rad = 0.0f;
+    outputs->yaw_feedback_iq_a = 0.0f;
+    outputs->yaw_feedforward_iq_a = 0.0f;
+    outputs->yaw_saturated = 0U;
 
     outputs->iq_safe_fl_a = 0.0f;
     outputs->iq_safe_fr_a = 0.0f;
@@ -98,6 +123,7 @@ static void clearOutputs(ControllerOutputs *outputs)
     outputs->safety_active = 0U;
     outputs->fault_active = 0U;
     outputs->fault_flags = CONTROLLER_FAULT_NONE;
+    outputs->variant_id = CONTROLLER_VARIANT_ID;
 }
 
 void Controller_init(ControllerState *state)
@@ -108,6 +134,7 @@ void Controller_init(ControllerState *state)
     }
 
     TractionController_init(&state->traction_state);
+    YawController_init(&state->yaw_state);
 }
 
 void Controller_step(
@@ -140,6 +167,7 @@ void Controller_step(
 
         /* Do not retain stale traction hysteresis across a sensor fault. */
         TractionController_init(&state->traction_state);
+    YawController_init(&state->yaw_state);
         return;
     }
 
@@ -148,7 +176,7 @@ void Controller_step(
         &state->traction_state,
         outputs);
 
-    YawController_step(inputs, outputs);
+    YawController_step(inputs, &state->yaw_state, outputs);
 
     SafetyAllocator_step(inputs, outputs);
 }
