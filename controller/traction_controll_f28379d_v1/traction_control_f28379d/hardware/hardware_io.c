@@ -292,6 +292,11 @@ void HardwareIO_readInputs(ControllerInputs *inputs)
     inputs->fx_fr_n = Scaling_adcToForceN(adc_fx_fr_raw);
     inputs->yaw_rate_rad_s = Scaling_adcToYawRate(adc_yaw_rate_raw);
     inputs->yaw_angle_rad = Scaling_adcToYawAngle(adc_yaw_angle_raw);
+
+    /* Current HIL experiment is straight-line split-mu tracking. */
+    inputs->yaw_rate_ref_rad_s = 0.0f;
+    inputs->yaw_angle_ref_rad = 0.0f;
+
     inputs->iq_driver_fl_a = Scaling_adcToIqA(adc_iq_driver_fl_raw);
     inputs->iq_driver_fr_a = Scaling_adcToIqA(adc_iq_driver_fr_raw);
 
