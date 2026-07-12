@@ -4533,14 +4533,6 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             size = 32, 32
         ]
 
-        component "core/Rate Transition" "Rate Transition3" {
-            execution_rate = "Ti"
-        }
-        [
-            position = 12748, 8132
-            size = 32, 32
-        ]
-
         component "core/Rate Transition" "Rate Transition4" {
             execution_rate = "Ti"
         }
@@ -4709,6 +4701,115 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         }
         [
             position = 9048, 7204
+        ]
+
+        component "core/Initial Settings" "Initial Settings1" {
+            analog_outputs = "[\'AO3;..Fx_FL_kN.value;0.25;1.5;True;0;3\', \'AO4;..Fx_FR_kN.value;0.25;1.5;True;0;3\', \'AO5;..yaw_rate.value;1.0;1.5;True;0;3\', \'AO6;..yaw_angle.value;3.0;1.5;True;0;3\', \'AO1;..road_surface_model.slip_fl.value;1.5;1.5;True;0;3\', \'AO2;..road_surface_model.slip_fr.value;1.5;1.5;True;0;3\', \'AO7;..iq_driver_FL.value;0.05;0.00;True;0;3\', \'AO8;..iq_driver_FR.value;0.05;0.00;True;0;3\']"
+            model_load_legacy = "1"
+        }
+        [
+            position = 12564, 8724
+        ]
+
+        component "core/PWM Analyzer" "PWM Analyzer1" {
+            execution_rate = "0.0002"
+            input1 = "3"
+            input2 = "5"
+            sec_ch_en = "True"
+        }
+        [
+            position = 11512, 8660
+        ]
+
+        component "core/Bus Selector" "Bus Selector1" {
+            signal_indexes = "[[0], [1]]"
+        }
+        [
+            position = 11672, 8628
+        ]
+
+        component "core/Gain" Gain28 {
+            gain = "60"
+        }
+        [
+            position = 11788, 8600
+        ]
+
+        component "core/Gain" Gain29 {
+            gain = "60"
+        }
+        [
+            position = 11792, 8668
+        ]
+
+        component "core/Limit" Limit1 {
+            lower_limit = "0"
+            upper_limit = "60"
+        }
+        [
+            position = 11968, 8600
+        ]
+
+        component "core/Limit" Limit2 {
+            lower_limit = "0"
+            upper_limit = "60"
+        }
+        [
+            position = 11968, 8668
+        ]
+
+        component "core/Probe" iq_ref_FL_safe1 {
+        }
+        [
+            position = 12104, 8596
+        ]
+
+        component "core/Probe" iq_ref_FR_safe1 {
+        }
+        [
+            position = 12104, 8676
+        ]
+
+        component "core/Rate Transition" "Rate Transition11" {
+            execution_rate = "Ti"
+        }
+        [
+            position = 11876, 8600
+            size = 32, 32
+        ]
+
+        component "core/Rate Transition" "Rate Transition12" {
+            execution_rate = "Ti"
+        }
+        [
+            position = 11876, 8668
+            size = 32, 32
+        ]
+
+        component "core/Gain" Gain30 {
+            gain = "0.001"
+        }
+        [
+            position = 9920, 8076
+        ]
+
+        component "core/Gain" Gain31 {
+            gain = "0.001"
+        }
+        [
+            position = 10016, 8076
+        ]
+
+        component "core/Probe" Fx_FR_kN {
+        }
+        [
+            position = 9948, 8184
+        ]
+
+        component "core/Probe" Fx_FL_kN {
+        }
+        [
+            position = 10072, 8188
         ]
 
         tag Goto1 {
@@ -4951,14 +5052,14 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             size = 60, 20
         ]
 
-        tag Goto67 {
+        tag Goto69 {
             value = "iqr"
             scope = global
             kind = sp
             direction = in
         }
         [
-            position = 14172, 8392
+            position = 12096, 8752
             size = 60, 20
         ]
 
@@ -4969,7 +5070,7 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             direction = in
         }
         [
-            position = 13932, 7764
+            position = 12068, 8536
             size = 60, 20
         ]
 
@@ -5083,11 +5184,6 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             position = 12292, 8184
         ]
 
-        junction Junction87 sp
-        [
-            position = 12292, 7912
-        ]
-
         junction Junction88 sp
         [
             position = 9976, 7808
@@ -5113,16 +5209,6 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             position = 8992, 7436
         ]
 
-        junction Junction94 sp
-        [
-            position = 13780, 7780
-        ]
-
-        junction Junction95 sp
-        [
-            position = 13796, 7892
-        ]
-
         junction Junction96 sp
         [
             position = 12552, 7664
@@ -5146,6 +5232,26 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         junction Junction100 sp
         [
             position = 12560, 8104
+        ]
+
+        junction Junction101 sp
+        [
+            position = 12016, 8676
+        ]
+
+        junction Junction102 sp
+        [
+            position = 12016, 8600
+        ]
+
+        junction Junction103 sp
+        [
+            position = 9804, 7900
+        ]
+
+        junction Junction104 sp
+        [
+            position = 9816, 7916
         ]
 
         connect Ia.n_node FR.a_in as Connection1614
@@ -5245,12 +5351,7 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         [
             breakpoints = 9680, 7996; 9680, 7996; 9748, 7996; 9748, 7996; 10084, 7996
         ]
-        connect yaw_model.Fx_FL Junction74 as Connection2196
         connect yaw_controller.Fx_FL Junction74 as Connection2198
-        connect Junction75 yaw_model.Fx_FR as Connection2218
-        [
-            breakpoints = 9788, 7876; 9788, 7880
-        ]
         connect Junction75 yaw_controller.Fx_FR as Connection2219
         [
             breakpoints = 9788, 7872; 9816, 7872
@@ -5320,12 +5421,6 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         connect slip_controller.tc_active Junction86 as Connection2277
         connect Junction86 "Rate Transition4.in" as Connection2278
         connect tc_active.in Junction86 as Connection2279
-        connect yaw_controller.yaw_active Junction87 as Connection2280
-        connect Junction87 "Rate Transition3.in" as Connection2281
-        [
-            breakpoints = 12532, 7912; 12532, 8004
-        ]
-        connect yaw_active.in Junction87 as Connection2282
         connect "safety allocator.safety_active" safety_active.in as Connection2283
         connect "road_surface_model.fr load" Junction88 as Connection2284
         [
@@ -5350,22 +5445,6 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         [
             breakpoints = 9008, 7204; 9008, 7436
         ]
-        connect iq_ref_FL_safe.in Junction94 as Connection2304
-        connect Junction94 "Rate Transition1.out" as Connection2305
-        [
-            breakpoints = 13780, 7780
-        ]
-        connect Goto68 Junction94 as Connection2306
-        connect "Rate Transition2.out" Junction95 as Connection2307
-        connect Junction95 iq_ref_FR_safe.in as Connection2308
-        [
-            breakpoints = 13796, 7892; 13796, 7868; 14416, 7868
-        ]
-        connect Goto67 Junction95 as Connection2309
-        [
-            breakpoints = 14016, 8380; 14016, 8336; 13796, 8336
-        ]
-        connect "Rate Transition3.out" "safety allocator.yaw_active" as Connection2310
         connect Subsystem5.iqr_FR "Rate Transition9.in" as Connection2311
         [
             breakpoints = 10816, 7652
@@ -5410,6 +5489,94 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             breakpoints = 12584, 8104; 12584, 8028; 12584, 8028; 12584, 7844
         ]
         connect delta_iq_slip_FL.in Junction100 as Connection2328
+        connect yaw_controller.yaw_active yaw_active.in as Connection2329
+        [
+            breakpoints = 12292, 7912
+        ]
+        connect "PWM Analyzer1.duty_cycle" "Bus Selector1.in" as Connection2330
+        connect "Bus Selector1.out" Gain28.in as Connection2331
+        connect "Bus Selector1.out1" Gain29.in as Connection2332
+        connect iq_ref_FR_safe.in "Rate Transition2.out" as Connection2337
+        [
+            breakpoints = 14416, 7868; 13796, 7868
+        ]
+        connect iq_ref_FR_safe1.in Junction101 as Connection2338
+        connect Junction101 Limit2.out as Connection2339
+        connect Goto69 Junction101 as Connection2340
+        connect "Rate Transition1.out" iq_ref_FL_safe.in as Connection2341
+        [
+            breakpoints = 13780, 7780
+        ]
+        connect Limit1.out Junction102 as Connection2342
+        connect Junction102 iq_ref_FL_safe1.in as Connection2343
+        connect Goto68 Junction102 as Connection2344
+        connect Gain28.out "Rate Transition11.in" as Connection2345
+        connect "Rate Transition11.out" Limit1.in as Connection2346
+        connect Gain29.out "Rate Transition12.in" as Connection2347
+        connect "Rate Transition12.out" Limit2.in as Connection2348
+        connect Junction75 Junction103 as Connection2349
+        [
+            breakpoints = 9788, 7876; 9788, 7880
+        ]
+        connect Junction103 yaw_model.Fx_FR as Connection2350
+        connect Gain30.in Junction103 as Connection2351
+        connect yaw_model.Fx_FL Junction104 as Connection2352
+        connect Junction104 Junction74 as Connection2353
+        connect Gain31.in Junction104 as Connection2354
+        connect Gain30.out Fx_FR_kN.in as Connection2355
+        connect Gain31.out Fx_FL_kN.in as Connection2356
+    }
+
+    logically_deleted {
+        "slip_controller"
+        "yaw_controller"
+        "safety allocator"
+        "Rate Transition1"
+        "Rate Transition2"
+        "Rate Transition4"
+        "Rate Transition5"
+        "Rate Transition6"
+        "Rate Transition7"
+        "Rate Transition8"
+        "iq_ref_FL_safe"
+        "iq_ref_FR_safe"
+        "delta_iq_slip_FL"
+        "delta_iq_slip_FR"
+        "tc_active"
+        "yaw_active"
+        "safety_active"
+        "Junction99"
+        "Junction100"
+        "Connection2190"
+        "Connection2193"
+        "Connection2198"
+        "Connection2219"
+        "Connection2224"
+        "Connection2225"
+        "Connection2230"
+        "Connection2231"
+        "Connection2234"
+        "Connection2236"
+        "Connection2238"
+        "Connection2250"
+        "Connection2252"
+        "Connection2256"
+        "Connection2277"
+        "Connection2278"
+        "Connection2279"
+        "Connection2283"
+        "Connection2313"
+        "Connection2321"
+        "Connection2322"
+        "Connection2323"
+        "Connection2324"
+        "Connection2325"
+        "Connection2326"
+        "Connection2327"
+        "Connection2328"
+        "Connection2329"
+        "Connection2337"
+        "Connection2341"
     }
 
     default {
@@ -5422,6 +5589,11 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         }
 
         "core/Abs" {
+            execution_rate = "inherit"
+        }
+
+        "core/Bus Selector" {
+            signal_indexes = "[0]"
             execution_rate = "inherit"
         }
 
@@ -5491,6 +5663,15 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             execution_rate = "inherit"
         }
 
+        "core/Initial Settings" {
+            analog_outputs = "[]"
+            digital_outputs = "[]"
+            hil_id = "0"
+            overridable_switches_dict = "{}"
+            signal = ""
+            model_load_legacy = "0"
+        }
+
         "core/Integrator" {
             show_reset = "none"
             reset_type = "asynchronous"
@@ -5515,6 +5696,20 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         "core/Mathematical function" {
             mathematical_fn = "exponential"
             execution_rate = "inherit"
+        }
+
+        "core/PWM Analyzer" {
+            input1 = "1"
+            input1_logic = "active high"
+            sec_ch_en = "False"
+            input2 = "2"
+            input2_logic = "active high"
+            cross_ch_analysis = "None"
+            angle_unit = "Degrees"
+            min_max_en = "False"
+            channel = "0"
+            execution_rate = "100e-6"
+            _supported_platforms = "[\'hil\', \'vhil\']"
         }
 
         "core/Probe" {
