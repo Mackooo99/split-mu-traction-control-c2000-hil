@@ -1,11 +1,5 @@
 #include "yaw_controller.h"
-
-#define YAW_RATE_TO_IQ_GAIN       80.0f
-#define YAW_ANGLE_TO_IQ_GAIN      30.0f
-#define FORCE_DIFF_TO_IQ_GAIN     0.002f
-
-#define YAW_METRIC_DEAD_ZONE      0.02f
-#define FORCE_DIFF_DEAD_ZONE_N    100.0f
+#include "controller_config.h"
 
 void YawController_step(
     const ControllerInputs *inputs,
@@ -27,11 +21,8 @@ void YawController_step(
     outputs->delta_iq_yaw_fr_a = 0.0f;
 
     /*
-     * Positive yaw metric:
-     * reduce FR current.
-     *
-     * Negative yaw metric:
-     * reduce FL current.
+     * Positive yaw metric: reduce FR current.
+     * Negative yaw metric: reduce FL current.
      */
     if (yaw_metric > YAW_METRIC_DEAD_ZONE)
     {
@@ -42,8 +33,7 @@ void YawController_step(
         outputs->delta_iq_yaw_fl_a += -yaw_metric;
     }
 
-    force_difference_n =
-        inputs->fx_fr_n - inputs->fx_fl_n;
+    force_difference_n = inputs->fx_fr_n - inputs->fx_fl_n;
 
     if (force_difference_n > FORCE_DIFF_DEAD_ZONE_N)
     {

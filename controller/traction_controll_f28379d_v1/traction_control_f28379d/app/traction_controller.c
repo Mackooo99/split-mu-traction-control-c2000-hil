@@ -1,9 +1,5 @@
 #include "traction_controller.h"
-
-#define SLIP_REFERENCE        0.12f
-#define SLIP_ON_THRESHOLD     0.14f
-#define SLIP_OFF_THRESHOLD    0.125f
-#define SLIP_TO_IQ_GAIN       120.0f
+#include "controller_config.h"
 
 void TractionController_init(TractionControllerState *state)
 {
@@ -29,7 +25,7 @@ void TractionController_step(
         return;
     }
 
-    /* FL hysteresis */
+    /* FL hysteresis. */
     if (state->fl_active == 0U)
     {
         if (inputs->slip_fl > SLIP_ON_THRESHOLD)
@@ -37,15 +33,12 @@ void TractionController_step(
             state->fl_active = 1U;
         }
     }
-    else
+    else if (inputs->slip_fl < SLIP_OFF_THRESHOLD)
     {
-        if (inputs->slip_fl < SLIP_OFF_THRESHOLD)
-        {
-            state->fl_active = 0U;
-        }
+        state->fl_active = 0U;
     }
 
-    /* FR hysteresis */
+    /* FR hysteresis. */
     if (state->fr_active == 0U)
     {
         if (inputs->slip_fr > SLIP_ON_THRESHOLD)
@@ -53,12 +46,9 @@ void TractionController_step(
             state->fr_active = 1U;
         }
     }
-    else
+    else if (inputs->slip_fr < SLIP_OFF_THRESHOLD)
     {
-        if (inputs->slip_fr < SLIP_OFF_THRESHOLD)
-        {
-            state->fr_active = 0U;
-        }
+        state->fr_active = 0U;
     }
 
     outputs->delta_iq_slip_fl_a = 0.0f;
@@ -66,28 +56,26 @@ void TractionController_step(
 
     if (state->fl_active != 0U)
     {
-        error_fl = inputs->slip_fl - SLIP_REFERENCE;
+        error_fl = inputs->slip_fl - SLIP_REF;
 
         if (error_fl < 0.0f)
         {
             error_fl = 0.0f;
         }
 
-        outputs->delta_iq_slip_fl_a =
-            SLIP_TO_IQ_GAIN * error_fl;
+        outputs->delta_iq_slip_fl_a = SLIP_KP_IQ * error_fl;
     }
 
     if (state->fr_active != 0U)
     {
-        error_fr = inputs->slip_fr - SLIP_REFERENCE;
+        error_fr = inputs->slip_fr - SLIP_REF;
 
         if (error_fr < 0.0f)
         {
             error_fr = 0.0f;
         }
 
-        outputs->delta_iq_slip_fr_a =
-            SLIP_TO_IQ_GAIN * error_fr;
+        outputs->delta_iq_slip_fr_a = SLIP_KP_IQ * error_fr;
     }
 
     outputs->tc_active =

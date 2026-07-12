@@ -2,6 +2,11 @@
 
 static float clampFloat(float value, float min_value, float max_value)
 {
+    if (value != value)
+    {
+        return min_value;
+    }
+
     if (value < min_value)
     {
         return min_value;
@@ -23,43 +28,50 @@ float Scaling_adcToVoltage(uint16_t adc_raw)
 float Scaling_adcToSlip(uint16_t adc_raw)
 {
     float voltage = Scaling_adcToVoltage(adc_raw);
+    float slip = (voltage - HIL_AO_OFFSET_V) / SLIP_SCALE_V_PER_UNIT;
 
-    return (voltage - 1.65f) / 1.65f;
+    return clampFloat(slip, SLIP_MIN, SLIP_MAX);
 }
 
-
-float Scaling_adcToForceN(uint16_t raw)
+float Scaling_adcToForceN(uint16_t adc_raw)
 {
-    float voltage;
-    float force_n;
+    float voltage = Scaling_adcToVoltage(adc_raw);
+    float force_n =
+        (voltage - HIL_AO_OFFSET_V) / FORCE_SCALE_V_PER_N;
 
-    voltage = Scaling_adcToVoltage(raw);
-
-    force_n = (voltage - 1.5f) / 0.00025f;
-
-    return clampFloat(force_n, -6000.0f, 6000.0f);
+    return clampFloat(force_n, FORCE_MIN_N, FORCE_MAX_N);
 }
 
 float Scaling_adcToYawRate(uint16_t adc_raw)
 {
     float voltage = Scaling_adcToVoltage(adc_raw);
+    float yaw_rate =
+        (voltage - HIL_AO_OFFSET_V) / YAW_RATE_SCALE_V_PER_RAD_S;
 
-    return ((voltage - 1.65f) / 1.65f) * 2.0f;
+    return clampFloat(
+        yaw_rate,
+        YAW_RATE_MIN_RAD_S,
+        YAW_RATE_MAX_RAD_S);
 }
-
 
 float Scaling_adcToYawAngle(uint16_t adc_raw)
 {
     float voltage = Scaling_adcToVoltage(adc_raw);
+    float yaw_angle =
+        (voltage - HIL_AO_OFFSET_V) / YAW_ANGLE_SCALE_V_PER_RAD;
 
-    return (voltage - 1.65f) / 1.65f;
+    return clampFloat(
+        yaw_angle,
+        YAW_ANGLE_MIN_RAD,
+        YAW_ANGLE_MAX_RAD);
 }
 
 float Scaling_adcToIqA(uint16_t adc_raw)
 {
     float voltage = Scaling_adcToVoltage(adc_raw);
+    float iq_a = voltage / IQ_SCALE_V_PER_A;
 
-    return (voltage / ADC_VREF_V) * IQ_MAX_A;
+    return clampFloat(iq_a, IQ_MIN_A, IQ_MAX_A);
 }
 
 uint16_t Scaling_iqToPwmCompare(float iq_a)
@@ -68,4 +80,13 @@ uint16_t Scaling_iqToPwmCompare(float iq_a)
     float duty = iq_limited / IQ_MAX_A;
 
     return (uint16_t)(duty * (float)PWM_COMPARE_MAX);
+}
+
+uint16_t Scaling_isAdcRawInHilRange(uint16_t adc_raw)
+{
+    float voltage = Scaling_adcToVoltage(adc_raw);
+
+    return (voltage <= (HIL_AO_MAX_V + HIL_AO_RANGE_TOLERANCE_V))
+        ? 1U
+        : 0U;
 }

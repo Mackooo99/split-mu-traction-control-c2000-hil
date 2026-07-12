@@ -1,13 +1,16 @@
 #include "safety_allocator.h"
-
-#define IQ_MIN_A  0.0f
-#define IQ_MAX_A  60.0f
+#include "controller_config.h"
 
 static float clampFloat(
     float value,
     float minimum,
     float maximum)
 {
+    if (value != value)
+    {
+        return minimum;
+    }
+
     if (value < minimum)
     {
         return minimum;
@@ -66,14 +69,10 @@ void SafetyAllocator_step(
             : 0.0f;
 
     outputs->iq_safe_fl_a =
-        iq_driver_fl -
-        slip_reduction_fl -
-        yaw_reduction_fl;
+        iq_driver_fl - slip_reduction_fl - yaw_reduction_fl;
 
     outputs->iq_safe_fr_a =
-        iq_driver_fr -
-        slip_reduction_fr -
-        yaw_reduction_fr;
+        iq_driver_fr - slip_reduction_fr - yaw_reduction_fr;
 
     outputs->iq_safe_fl_a =
         clampFloat(outputs->iq_safe_fl_a,

@@ -1,7 +1,86 @@
 #include "controller.h"
+#include "controller_config.h"
 #include "traction_controller.h"
 #include "yaw_controller.h"
 #include "safety_allocator.h"
+
+static uint16_t isFiniteAndInRange(
+    float value,
+    float minimum,
+    float maximum)
+{
+    /* NaN is the only floating-point value that is not equal to itself. */
+    if (value != value)
+    {
+        return 0U;
+    }
+
+    if ((value < minimum) || (value > maximum))
+    {
+        return 0U;
+    }
+
+    return 1U;
+}
+
+static uint16_t validateInputs(const ControllerInputs *inputs)
+{
+    uint16_t faults = inputs->fault_flags;
+
+    if (isFiniteAndInRange(inputs->slip_fl, SLIP_MIN, SLIP_MAX) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_SLIP_FL;
+    }
+
+    if (isFiniteAndInRange(inputs->slip_fr, SLIP_MIN, SLIP_MAX) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_SLIP_FR;
+    }
+
+    if (isFiniteAndInRange(inputs->fx_fl_n, FORCE_MIN_N, FORCE_MAX_N) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_FX_FL;
+    }
+
+    if (isFiniteAndInRange(inputs->fx_fr_n, FORCE_MIN_N, FORCE_MAX_N) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_FX_FR;
+    }
+
+    if (isFiniteAndInRange(
+            inputs->yaw_rate_rad_s,
+            YAW_RATE_MIN_RAD_S,
+            YAW_RATE_MAX_RAD_S) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_YAW_RATE;
+    }
+
+    if (isFiniteAndInRange(
+            inputs->yaw_angle_rad,
+            YAW_ANGLE_MIN_RAD,
+            YAW_ANGLE_MAX_RAD) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_YAW_ANGLE;
+    }
+
+    if (isFiniteAndInRange(
+            inputs->iq_driver_fl_a,
+            IQ_MIN_A,
+            IQ_MAX_A) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_IQ_DRIVER_FL;
+    }
+
+    if (isFiniteAndInRange(
+            inputs->iq_driver_fr_a,
+            IQ_MIN_A,
+            IQ_MAX_A) == 0U)
+    {
+        faults |= CONTROLLER_FAULT_IQ_DRIVER_FR;
+    }
+
+    return faults;
+}
 
 static void clearOutputs(ControllerOutputs *outputs)
 {
@@ -17,6 +96,8 @@ static void clearOutputs(ControllerOutputs *outputs)
     outputs->tc_active = 0U;
     outputs->yaw_active = 0U;
     outputs->safety_active = 0U;
+    outputs->fault_active = 0U;
+    outputs->fault_flags = CONTROLLER_FAULT_NONE;
 }
 
 void Controller_init(ControllerState *state)
@@ -34,12 +115,33 @@ void Controller_step(
     ControllerState *state,
     ControllerOutputs *outputs)
 {
+    uint16_t faults;
+
     if ((inputs == 0) || (state == 0) || (outputs == 0))
     {
         return;
     }
 
     clearOutputs(outputs);
+
+    faults = validateInputs(inputs);
+    outputs->fault_flags = faults;
+
+    if (faults != CONTROLLER_FAULT_NONE)
+    {
+        /*
+         * Fail-safe policy for this project stage:
+         * any invalid controller input removes positive drive torque.
+         */
+        outputs->iq_safe_fl_a = CONTROLLER_FAULT_SAFE_IQ_A;
+        outputs->iq_safe_fr_a = CONTROLLER_FAULT_SAFE_IQ_A;
+        outputs->fault_active = 1U;
+        outputs->safety_active = 1U;
+
+        /* Do not retain stale traction hysteresis across a sensor fault. */
+        TractionController_init(&state->traction_state);
+        return;
+    }
 
     TractionController_step(
         inputs,
