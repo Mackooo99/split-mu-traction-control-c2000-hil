@@ -3,11 +3,6 @@
 
 #include <stdint.h>
 
-/*
- * Fault bit mask. Zero means that no fault has been detected.
- * Bits 0..7 correspond to the eight HIL analog input channels.
- * ADC overflow is latched by the hardware layer in bit 8.
- */
 #define CONTROLLER_FAULT_NONE               0x0000U
 #define CONTROLLER_FAULT_SLIP_FL            0x0001U
 #define CONTROLLER_FAULT_SLIP_FR            0x0002U
@@ -23,40 +18,42 @@ typedef struct
 {
     float slip_fl;
     float slip_fr;
-
     float fx_fl_n;
     float fx_fr_n;
-
     float yaw_rate_rad_s;
     float yaw_angle_rad;
-
     float iq_driver_fl_a;
     float iq_driver_fr_a;
-
-    /* Faults detected before Controller_step(), primarily by hardware I/O. */
     uint16_t fault_flags;
 } ControllerInputs;
 
 typedef struct
 {
-    /* Longitudinal traction-control reductions. */
     float delta_iq_slip_fl_a;
     float delta_iq_slip_fr_a;
-
-    /* Yaw-control reductions. */
     float delta_iq_yaw_fl_a;
     float delta_iq_yaw_fr_a;
-
-    /* Final safe q-current references. */
     float iq_safe_fl_a;
     float iq_safe_fr_a;
 
-    /* Diagnostic/state flags. */
+    /* Traction V2 diagnostics for CCS Watch and HIL logging. */
+    float slip_filtered_fl;
+    float slip_filtered_fr;
+    float slip_error_fl;
+    float slip_error_fr;
+    float slip_integrator_fl_a;
+    float slip_integrator_fr_a;
+
+    uint16_t tc_fl_active;
+    uint16_t tc_fr_active;
+    uint16_t tc_fl_saturated;
+    uint16_t tc_fr_saturated;
     uint16_t tc_active;
     uint16_t yaw_active;
     uint16_t safety_active;
     uint16_t fault_active;
     uint16_t fault_flags;
+    uint16_t variant_id;
 } ControllerOutputs;
 
 #endif

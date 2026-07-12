@@ -93,11 +93,23 @@ static void clearOutputs(ControllerOutputs *outputs)
     outputs->iq_safe_fl_a = 0.0f;
     outputs->iq_safe_fr_a = 0.0f;
 
+    outputs->slip_filtered_fl = 0.0f;
+    outputs->slip_filtered_fr = 0.0f;
+    outputs->slip_error_fl = 0.0f;
+    outputs->slip_error_fr = 0.0f;
+    outputs->slip_integrator_fl_a = 0.0f;
+    outputs->slip_integrator_fr_a = 0.0f;
+    outputs->tc_fl_active = 0U;
+    outputs->tc_fr_active = 0U;
+    outputs->tc_fl_saturated = 0U;
+    outputs->tc_fr_saturated = 0U;
+
     outputs->tc_active = 0U;
     outputs->yaw_active = 0U;
     outputs->safety_active = 0U;
     outputs->fault_active = 0U;
     outputs->fault_flags = CONTROLLER_FAULT_NONE;
+    outputs->variant_id = CONTROLLER_VARIANT_ID;
 }
 
 void Controller_init(ControllerState *state)
