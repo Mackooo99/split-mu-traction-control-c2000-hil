@@ -2,28 +2,49 @@
 #include "device.h"
 
 #include "hardware/hardware_io.h"
+#include "app/controller.h"
 
 /*
- * Safe pass-through validation.
+ * Test 1:
+ * TMS320F28379D -> PWM-DAC3/PWM-DAC4 -> HIL404 AI5/AI6
  *
- * Keep EI = 0 in the HIL model.
+ * ADC vrednosti se i dalje citaju samo radi dijagnostike,
+ * ali se NE koriste za formiranje izlazne komande.
  *
- * Expected steady-state driver magnitudes during this test are around 4 A.
- * If either ADC input reaches the high rail or exceeds the temporary
- * validation limit, both output commands are forced to zero.
+ * Ocekivano za TEST_COMMAND_A = 4 A:
+ *
+ *   PWM compare = 4 / 60 * 1000 ≈ 67
+ *
+ * Na HIL strani:
+ *   FL_input_raw ≈ 0.20 ... 0.22 V
+ *   FR_input_raw ≈ 0.20 ... 0.22 V
+ *
+ * Nakon Gain = 19:
+ *   iq_ref_FL_safe ≈ 4 A
+ *   iq_ref_FR_safe ≈ 4 A
  */
-#define PASSTHROUGH_TEST_MAX_A       10.0f
+
+
+
+static ControllerState g_controller_state;
 
 volatile ControllerInputs g_inputs;
 volatile ControllerOutputs g_outputs;
 
 volatile uint32_t g_isr_count = 0UL;
 volatile uint16_t g_fault_flags = 0U;
-volatile uint16_t g_passthrough_valid = 0U;
 
+/* Dijagnostika zadatih izlaza. */
 volatile float g_command_fl_a = 0.0f;
 volatile float g_command_fr_a = 0.0f;
 
+/* Dijagnostika PWM compare vrednosti je vec dostupna kroz:
+ *
+ * g_hardware_pwm_fl_compare
+ * g_hardware_pwm_fr_compare
+ */
+
+/* ADC dijagnostika ostaje aktivna. */
 volatile float g_measured_slip_fl = 0.0f;
 volatile float g_measured_slip_fr = 0.0f;
 volatile float g_measured_fx_fl_n = 0.0f;
@@ -37,16 +58,38 @@ __interrupt void controlISR(void);
 
 int main(void)
 {
+    /*
+     * Inicijalizacija sistemskog takta, watchdog-a
+     * i osnovne konfiguracije mikrokontrolera.
+     */
     Device_init();
+
+    /*
+     * Inicijalizacija GPIO podsistema.
+     */
     Device_initGPIO();
 
+    /*
+     * Inicijalizacija PIE interrupt kontrolera
+     * i interrupt vector tabele.
+     */
     Interrupt_initModule();
     Interrupt_initVectorTable();
 
+    /*
+     * Inicijalizacija:
+     *
+     * - ADCA, ADCB i ADCC
+     * - ePWM1 kao ADC trigger
+     * - ePWM7A/ePWM7B kao PWM-DAC izlazi
+     * - GPIO157/GPIO158
+     */
     HardwareIO_init();
+    Controller_init(&g_controller_state);
 
     /*
-     * The longest ADC sequence is now on ADCC.
+     * ADCC SOC3 je poslednja konverzija u ADC sekvenci,
+     * pa se ADCC1 interrupt koristi kao control interrupt.
      */
     Interrupt_register(
         INT_ADCC1,
@@ -54,13 +97,22 @@ int main(void)
 
     Interrupt_enable(INT_ADCC1);
 
+    /*
+     * Global interrupt enable i real-time debug enable.
+     */
     EINT;
     ERTM;
 
+    /*
+     * Omogucava TBCLKSYNC, odnosno pokrece ePWM brojače.
+     */
     HardwareIO_start();
 
     while (1)
     {
+        /*
+         * Sva test logika se izvrsava u ADC interrupt rutini.
+         */
         NOP;
     }
 }
@@ -72,36 +124,29 @@ __interrupt void controlISR(void)
 
     g_isr_count++;
 
+    /*
+     * HIL404 -> ADC -> controller inputs.
+     */
     HardwareIO_readInputs(&inputs);
 
-    g_passthrough_valid =
-        ((g_hardware_iq_driver_high_rail_mask == 0U) &&
-         (inputs.iq_driver_fl_a <= PASSTHROUGH_TEST_MAX_A) &&
-         (inputs.iq_driver_fr_a <= PASSTHROUGH_TEST_MAX_A))
-        ? 1U
-        : 0U;
+    /*
+     * Traction controller and safety allocator.
+     *
+     * Yaw controller is temporarily disabled in controller.c.
+     */
+    Controller_step(
+        &inputs,
+        &g_controller_state,
+        &outputs);
 
-    if (g_passthrough_valid != 0U)
-    {
-        outputs.iq_safe_fl_a =
-            inputs.iq_driver_fl_a;
-
-        outputs.iq_safe_fr_a =
-            inputs.iq_driver_fr_a;
-    }
-    else
-    {
-        outputs.iq_safe_fl_a = 0.0f;
-        outputs.iq_safe_fr_a = 0.0f;
-    }
-
-    outputs.tc_active = 0U;
-    outputs.yaw_active = 0U;
-    outputs.safety_active =
-        (g_passthrough_valid != 0U) ? 0U : 1U;
-
+    /*
+     * Controller -> PWM-DAC -> HIL404.
+     */
     HardwareIO_writeOutputs(&outputs);
 
+    /*
+     * CCS diagnostics.
+     */
     g_inputs = inputs;
     g_outputs = outputs;
 
@@ -112,12 +157,21 @@ __interrupt void controlISR(void)
 
     g_measured_slip_fl = inputs.slip_fl;
     g_measured_slip_fr = inputs.slip_fr;
+
     g_measured_fx_fl_n = inputs.fx_fl_n;
     g_measured_fx_fr_n = inputs.fx_fr_n;
-    g_measured_yaw_rate_rad_s = inputs.yaw_rate_rad_s;
-    g_measured_yaw_angle_rad = inputs.yaw_angle_rad;
-    g_measured_iq_driver_fl_a = inputs.iq_driver_fl_a;
-    g_measured_iq_driver_fr_a = inputs.iq_driver_fr_a;
+
+    g_measured_yaw_rate_rad_s =
+        inputs.yaw_rate_rad_s;
+
+    g_measured_yaw_angle_rad =
+        inputs.yaw_angle_rad;
+
+    g_measured_iq_driver_fl_a =
+        inputs.iq_driver_fl_a;
+
+    g_measured_iq_driver_fr_a =
+        inputs.iq_driver_fr_a;
 
     HardwareIO_clearControlInterrupt();
 }

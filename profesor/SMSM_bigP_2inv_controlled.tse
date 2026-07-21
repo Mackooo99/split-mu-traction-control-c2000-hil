@@ -4704,7 +4704,7 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         ]
 
         component "core/Initial Settings" "Initial Settings1" {
-            analog_outputs = "[\'AO3;..Fx_FL_kN.value;0.25;1.5;True;0;3\', \'AO4;..Fx_FR_kN.value;0.25;1.5;True;0;3\', \'AO5;..yaw_rate.value;1.0;1.5;True;0;3\', \'AO6;..yaw_angle.value;3.0;1.5;True;0;3\', \'AO1;..road_surface_model.slip_fl.value;1.5;1.5;True;0;3\', \'AO2;..road_surface_model.slip_fr.value;1.5;1.5;True;0;3\', \'AO7;..iq_driver_FL_mag.value;0.05;0.00;True;0;3\', \'AO9;..iq_driver_FR_mag.value;0.05;0.00;True;0;3\']"
+            analog_outputs = "[\'AO6;..iq_driver_FR_mag.value;20;0;True;0;3\', \'AO5;..iq_driver_FL_mag.value;20;0;True;0;3\', \'AO3;..Fx_FL.value;4000;1.5;True;0;3\', \'AO4;..Fx_FR.value;4000;1.5;True;0;3\', \'AO1;..road_surface_model.slip_fl.value;0.667;1.5;True;0;3\', \'AO2;..road_surface_model.slip_fr.value;0.667;1.5;True;0;3\']"
             model_load_legacy = "1"
         }
         [
@@ -4801,14 +4801,14 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             gain = "19"
         }
         [
-            position = 11620, 8588
+            position = 11784, 8584
         ]
 
         component "core/Gain" Gain33 {
             gain = "19"
         }
         [
-            position = 11624, 8672
+            position = 11768, 8676
         ]
 
         component "core/Probe" FL_input_raw {
@@ -4920,6 +4920,57 @@ else
         }
         [
             position = 12432, 8528
+        ]
+
+        component "core/Offset" Offset1 {
+            const_val = "-0.0505"
+        }
+        [
+            position = 11644, 8584
+            size = 48, 48
+        ]
+
+        component "core/Offset" Offset2 {
+            const_val = "-00.0515"
+        }
+        [
+            position = 11644, 8680
+            size = 48, 48
+        ]
+
+        component "core/Low-Pass Filter" "Low-Pass Filter1" {
+            _tunable = "True"
+            frequency = "200"
+        }
+        [
+            position = 11716, 8584
+        ]
+
+        component "core/Low-Pass Filter" "Low-Pass Filter2" {
+            _tunable = "True"
+            frequency = "200"
+        }
+        [
+            position = 11708, 8672
+        ]
+
+        component "core/Constant" Constant1 {
+            value = "0.2"
+        }
+        [
+            position = 12884, 8524
+        ]
+
+        component "core/Probe" Constant_FL {
+        }
+        [
+            position = 13060, 8480
+        ]
+
+        component "core/Probe" Constant_FR {
+        }
+        [
+            position = 13056, 8564
         ]
 
         tag Goto1 {
@@ -5354,16 +5405,6 @@ else
             position = 9816, 7916
         ]
 
-        junction Junction105 sp
-        [
-            position = 11576, 8588
-        ]
-
-        junction Junction106 sp
-        [
-            position = 11552, 8672
-        ]
-
         junction Junction107 sp
         [
             position = 13056, 7532
@@ -5402,6 +5443,21 @@ else
         junction Junction114 sp
         [
             position = 12400, 8628
+        ]
+
+        junction Junction115 sp
+        [
+            position = 11580, 8588
+        ]
+
+        junction Junction116 sp
+        [
+            position = 11552, 8672
+        ]
+
+        junction Junction117 sp
+        [
+            position = 13024, 8524
         ]
 
         connect Ia.n_node FR.a_in as Connection1614
@@ -5659,14 +5715,6 @@ else
         connect Gain31.in Junction104 as Connection2354
         connect Gain30.out Fx_FR_kN.in as Connection2355
         connect Gain31.out Fx_FL_kN.in as Connection2356
-        connect Gain32.out "Rate Transition11.in" as Connection2359
-        connect Gain33.out "Rate Transition12.in" as Connection2360
-        connect FL_input.out Junction105 as Connection2361
-        connect Junction105 Gain32.in as Connection2362
-        connect FL_input_raw.in Junction105 as Connection2363
-        connect FR_input.out Junction106 as Connection2364
-        connect Junction106 Gain33.in as Connection2365
-        connect FR_input_raw.in Junction106 as Connection2366
         connect iq_driver_FL.in Junction107 as Connection2367
         connect Junction107 Junction80 as Connection2368
         [
@@ -5697,6 +5745,36 @@ else
         connect Goto68 Junction114 as Connection2394
         connect Junction114 restore_iq_sign.iq_signed_FL as Connection2395
         connect iq_safe_FL_sign.in Junction114 as Connection2396
+        connect FL_input.out Junction115 as Connection2402
+        connect Junction115 FL_input_raw.in as Connection2403
+        [
+            breakpoints = 11576, 8588
+        ]
+        connect Offset1.in Junction115 as Connection2404
+        connect Gain32.out "Rate Transition11.in" as Connection2405
+        connect Gain33.out "Rate Transition12.in" as Connection2408
+        [
+            breakpoints = 11852, 8664
+        ]
+        connect FR_input.out Junction116 as Connection2410
+        connect Junction116 FR_input_raw.in as Connection2411
+        [
+            breakpoints = 11552, 8672
+        ]
+        connect Offset2.in Junction116 as Connection2412
+        connect Offset1.out "Low-Pass Filter1.in" as Connection2413
+        connect "Low-Pass Filter1.out" Gain32.in as Connection2414
+        connect Gain33.in "Low-Pass Filter2.out" as Connection2415
+        connect "Low-Pass Filter2.in" Offset2.out as Connection2416
+        connect Constant1.out Junction117 as Connection2418
+        [
+            breakpoints = 12916, 8524
+        ]
+        connect Junction117 Constant_FL.in as Connection2419
+        [
+            breakpoints = 13028, 8524
+        ]
+        connect Constant_FR.in Junction117 as Connection2420
     }
 
     logically_deleted {
@@ -5867,6 +5945,14 @@ else
             execution_rate = "inherit"
         }
 
+        "core/Low-Pass Filter" {
+            frequency = "500"
+            init_out = "0"
+            unit = "Hz"
+            execution_rate = "inherit"
+            _tunable = "False"
+        }
+
         "core/Mathematical function" {
             mathematical_fn = "exponential"
             execution_rate = "inherit"
@@ -5973,6 +6059,12 @@ else
             visible = "True"
             override_signal_name = "False"
             signal_name = ""
+        }
+
+        "core/Offset" {
+            const_val = "0"
+            const_val_type = "real"
+            execution_rate = "inherit"
         }
 
         "core/Rate Transition" {

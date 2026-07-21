@@ -148,7 +148,7 @@ void Controller_step(
         &state->traction_state,
         outputs);
 
-    YawController_step(inputs, outputs);
+    /*YawController_step(inputs, outputs);*/
 
     SafetyAllocator_step(inputs, outputs);
 }

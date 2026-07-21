@@ -422,6 +422,17 @@ void HardwareIO_readInputs(ControllerInputs *inputs)
             ADCCRESULT_BASE,
             ADC_SOC_NUMBER1);
 
+    /*
+    * Temporary traction-control input mapping:
+    *
+    * HIL AO5 -> ADCC ADCIN2 -> FL driver-current magnitude
+    * HIL AO6 -> ADCB ADCIN2 -> FR driver-current magnitude
+    *
+    * AO5/AO6 originally carried yaw signals.
+    */
+    adc_iq_driver_fl_raw = adc_yaw_rate_raw;
+    adc_iq_driver_fr_raw = adc_yaw_angle_raw;
+/*
     adc_iq_driver_fl_raw =
         ADC_readResult(
             ADCCRESULT_BASE,
@@ -430,7 +441,7 @@ void HardwareIO_readInputs(ControllerInputs *inputs)
     adc_iq_driver_fr_raw =
         ADC_readResult(
             ADCCRESULT_BASE,
-            ADC_SOC_NUMBER3);
+            ADC_SOC_NUMBER3);*/
 
     g_hardware_iq_driver_fl_raw =
         adc_iq_driver_fl_raw;
