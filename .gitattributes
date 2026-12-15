@@ -1,0 +1,2 @@
+# Vendor code: TI C2000Ware driverlib and device support files
+controller/**/device/** linguist-vendored

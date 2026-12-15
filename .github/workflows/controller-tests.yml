@@ -1,0 +1,27 @@
+name: controller-tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  host-unit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: controller/traction_controll_f28379d_v1/traction_control_f28379d
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Controller unit tests (host build)
+        run: |
+          gcc -std=c99 -Wall -Wextra -O2 -I. -Iapp \
+            tests/test_controller.c app/controller.c app/traction_controller.c \
+            app/yaw_controller.c app/safety_allocator.c -lm -o test_controller
+          ./test_controller
+
+      - name: Signal scaling unit tests (host build)
+        run: |
+          gcc -std=c99 -Wall -Wextra -O2 -I. -Iapp \
+            tests/test_signal_scaling.c hardware/signal_scaling.c -lm -o test_signal_scaling
+          ./test_signal_scaling

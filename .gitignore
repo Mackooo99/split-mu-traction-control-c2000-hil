@@ -33,3 +33,7 @@ compile_commands.json
 *.temp
 *.bak
 *.log
+
+# Host-built unit test binaries and personal tool settings
+*.exe
+.codex/
