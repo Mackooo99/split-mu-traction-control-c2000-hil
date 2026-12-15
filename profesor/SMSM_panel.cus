@@ -40,7 +40,7 @@ SETTINGS_DIR = get_settings_dir_path()
                     <label><![CDATA[]]></label>
                     <use_label>False</use_label>
                     <appearance><![CDATA[Flat]]></appearance>
-                    <state>Scope</state>
+                    <state>Capture</state>
                     <layout>None</layout>
                     <virtual_signals_definitions>
                     </virtual_signals_definitions>
@@ -240,8 +240,8 @@ SETTINGS_DIR = get_settings_dir_path()
                             </plotting_settings>
                         </capture>
                         <capture name="ognjen">
-                            <time_interval>4.06</time_interval>
-                            <sample_rate>500000.0</sample_rate>
+                            <time_interval>10.0</time_interval>
+                            <sample_rate>200.0</sample_rate>
                             <background_color>white</background_color>
                             <layout>Grid</layout>
                             <legend>True</legend>
@@ -272,30 +272,6 @@ SETTINGS_DIR = get_settings_dir_path()
                                </analog>
                                 <analog>
                                     <channel>2</channel>
-                                    <name><![CDATA[Fx_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>2</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>3</channel>
-                                    <name><![CDATA[Fx_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>3</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>4</channel>
                                     <name><![CDATA[yaw_rate]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
@@ -303,11 +279,10 @@ SETTINGS_DIR = get_settings_dir_path()
                                     <coupling>False</coupling>
                                     <row>4</row>
                                     <viewports>
-                                        <num_viewport>2</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
-                                    <channel>5</channel>
+                                    <channel>3</channel>
                                     <name><![CDATA[yaw_angle]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
@@ -315,60 +290,35 @@ SETTINGS_DIR = get_settings_dir_path()
                                     <coupling>False</coupling>
                                     <row>5</row>
                                     <viewports>
-                                        <num_viewport>2</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
-                                    <channel>6</channel>
-                                    <name><![CDATA[iq_driver_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>6</row>
-                                    <viewports>
-                                        <num_viewport>3</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>7</channel>
-                                    <name><![CDATA[iq_driver_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>7</row>
-                                    <viewports>
-                                        <num_viewport>3</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>8</channel>
-                                    <name><![CDATA[iq_ref_FL_safe]]></name>
+                                    <channel>4</channel>
+                                    <name><![CDATA[FL.mechanical speed]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>8</row>
                                     <viewports>
-                                        <num_viewport>3</num_viewport>
+                                        <num_viewport>5</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
-                                    <channel>9</channel>
-                                    <name><![CDATA[iq_ref_FR_safe]]></name>
+                                    <channel>5</channel>
+                                    <name><![CDATA[FR.mechanical speed]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>9</row>
                                     <viewports>
-                                        <num_viewport>3</num_viewport>
+                                        <num_viewport>5</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
-                                    <channel>10</channel>
-                                    <name><![CDATA[delta_iq_slip_FL]]></name>
+                                    <channel>6</channel>
+                                    <name><![CDATA[road_surface_model.v_wheel_fl]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -379,8 +329,8 @@ SETTINGS_DIR = get_settings_dir_path()
                                    </viewports>
                                </analog>
                                 <analog>
-                                    <channel>11</channel>
-                                    <name><![CDATA[delta_iq_slip_FR]]></name>
+                                    <channel>7</channel>
+                                    <name><![CDATA[road_surface_model.v_wheel_FR]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -391,219 +341,99 @@ SETTINGS_DIR = get_settings_dir_path()
                                    </viewports>
                                </analog>
                                 <analog>
-                                    <channel>12</channel>
-                                    <name><![CDATA[safety_active]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>12</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>13</channel>
-                                    <name><![CDATA[tc_active]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>13</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>14</channel>
-                                    <name><![CDATA[FL.mechanical speed]]></name>
+                                    <channel>8</channel>
+                                    <name><![CDATA[iq_ref_FL_safe1]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>14</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
+                                        <num_viewport>6</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
-                                    <channel>15</channel>
-                                    <name><![CDATA[FR.mechanical speed]]></name>
+                                    <channel>9</channel>
+                                    <name><![CDATA[iq_ref_FR_safe1]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>15</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>16</channel>
-                                    <name><![CDATA[road_surface_model.v_wheel_fl]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>16</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>17</channel>
-                                    <name><![CDATA[road_surface_model.v_wheel_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>17</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>18</channel>
-                                    <name><![CDATA[Te_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>18</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>19</channel>
-                                    <name><![CDATA[Te_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>19</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>20</channel>
-                                    <name><![CDATA[Tload_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>20</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>21</channel>
-                                    <name><![CDATA[Tload_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>21</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>22</channel>
-                                    <name><![CDATA[Subsystem4.iq_meas_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>22</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>23</channel>
-                                    <name><![CDATA[Subsystem5.iq_meas_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>23</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>24</channel>
-                                    <name><![CDATA[Subsystem4.id_meas_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>24</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>25</channel>
-                                    <name><![CDATA[Subsystem5.id_meas_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>25</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>26</channel>
-                                    <name><![CDATA[Subsystem4.Nr]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>26</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>27</channel>
-                                    <name><![CDATA[Subsystem5.Nr1]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>27</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>28</channel>
-                                    <name><![CDATA[muFL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>28</row>
-                                    <viewports>
                                         <num_viewport>6</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
-                                    <channel>29</channel>
-                                    <name><![CDATA[muFR]]></name>
+                                    <channel>10</channel>
+                                    <name><![CDATA[FL_input_raw]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
-                                    <row>29</row>
+                                    <row>12</row>
                                     <viewports>
-                                        <num_viewport>6</num_viewport>
+                                        <num_viewport>4</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>11</channel>
+                                    <name><![CDATA[FR_input_raw]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>13</row>
+                                    <viewports>
+                                        <num_viewport>4</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>12</channel>
+                                    <name><![CDATA[iq_driver_FL_mag]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>6</row>
+                                    <viewports>
+                                        <num_viewport>3</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>13</channel>
+                                    <name><![CDATA[iq_driver_FR_mag]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>7</row>
+                                    <viewports>
+                                        <num_viewport>3</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>14</channel>
+                                    <name><![CDATA[iq_driver_FL]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>2</row>
+                                    <viewports>
+                                        <num_viewport>2</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>15</channel>
+                                    <name><![CDATA[iq_driver_FR]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>3</row>
+                                    <viewports>
+                                        <num_viewport>2</num_viewport>
                                    </viewports>
                                </analog>
                             </analog_signals>
@@ -716,18 +546,6 @@ SETTINGS_DIR = get_settings_dir_path()
                                                 <line_type>solid</line_type>
                                                 <is_manual>False</is_manual>
                                             </signal>
-                                            <signal>
-                                                <name><![CDATA[iq_ref_FL_safe]]></name>
-                                                <color>#0099FF</color>
-                                                <line_type>solid</line_type>
-                                                <is_manual>False</is_manual>
-                                            </signal>
-                                            <signal>
-                                                <name><![CDATA[iq_ref_FR_safe]]></name>
-                                                <color>#FFCC00</color>
-                                                <line_type>solid</line_type>
-                                                <is_manual>False</is_manual>
-                                            </signal>
                                             
                                         </signals>
                                     </subplot>
@@ -788,30 +606,6 @@ SETTINGS_DIR = get_settings_dir_path()
                                         <user_y_range_min>0.0</user_y_range_min>
                                         <user_y_range_max>0.0</user_y_range_max>
                                         <signals>
-                                            <signal>
-                                                <name><![CDATA[delta_iq_slip_FL]]></name>
-                                                <color>#FF0000</color>
-                                                <line_type>solid</line_type>
-                                                <is_manual>False</is_manual>
-                                            </signal>
-                                            <signal>
-                                                <name><![CDATA[delta_iq_slip_FR]]></name>
-                                                <color>#00CC00</color>
-                                                <line_type>solid</line_type>
-                                                <is_manual>False</is_manual>
-                                            </signal>
-                                            <signal>
-                                                <name><![CDATA[safety_active]]></name>
-                                                <color>#0099FF</color>
-                                                <line_type>solid</line_type>
-                                                <is_manual>False</is_manual>
-                                            </signal>
-                                            <signal>
-                                                <name><![CDATA[tc_active]]></name>
-                                                <color>#FFCC00</color>
-                                                <line_type>solid</line_type>
-                                                <is_manual>False</is_manual>
-                                            </signal>
                                             <signal>
                                                 <name><![CDATA[FL.mechanical speed]]></name>
                                                 <color>#FF00FF</color>
@@ -883,8 +677,8 @@ SETTINGS_DIR = get_settings_dir_path()
                             <layout>Grid</layout>
                             <legend>True</legend>
                             <show_viewports>6</show_viewports>
-                            <decimation>6</decimation>
-                            <time_base>0.005</time_base>
+                            <decimation>2000.0</decimation>
+                            <time_base>1.0</time_base>
                             <analog_signals>
                                 <analog>
                                     <channel>0</channel>
@@ -984,31 +778,31 @@ SETTINGS_DIR = get_settings_dir_path()
                                </analog>
                                 <analog>
                                     <channel>8</channel>
-                                    <name><![CDATA[iq_ref_FL_safe]]></name>
+                                    <name><![CDATA[FL.mechanical speed]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>8</row>
                                     <viewports>
-                                        <num_viewport>3</num_viewport>
+                                        <num_viewport>5</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
                                     <channel>9</channel>
-                                    <name><![CDATA[iq_ref_FR_safe]]></name>
+                                    <name><![CDATA[FR.mechanical speed]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>9</row>
                                     <viewports>
-                                        <num_viewport>3</num_viewport>
+                                        <num_viewport>5</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
                                     <channel>10</channel>
-                                    <name><![CDATA[delta_iq_slip_FL]]></name>
+                                    <name><![CDATA[road_surface_model.v_wheel_fl]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -1020,7 +814,7 @@ SETTINGS_DIR = get_settings_dir_path()
                                </analog>
                                 <analog>
                                     <channel>11</channel>
-                                    <name><![CDATA[delta_iq_slip_FR]]></name>
+                                    <name><![CDATA[road_surface_model.v_wheel_FR]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -1032,216 +826,48 @@ SETTINGS_DIR = get_settings_dir_path()
                                </analog>
                                 <analog>
                                     <channel>12</channel>
-                                    <name><![CDATA[safety_active]]></name>
+                                    <name><![CDATA[Te_FL]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>12</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
+                                        <num_viewport>4</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
                                     <channel>13</channel>
-                                    <name><![CDATA[tc_active]]></name>
+                                    <name><![CDATA[Te_FR]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>13</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
+                                        <num_viewport>4</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
                                     <channel>14</channel>
-                                    <name><![CDATA[FL.mechanical speed]]></name>
+                                    <name><![CDATA[iq_ref_FL_safe1]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>14</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
+                                        <num_viewport>6</num_viewport>
                                    </viewports>
                                </analog>
                                 <analog>
                                     <channel>15</channel>
-                                    <name><![CDATA[FR.mechanical speed]]></name>
+                                    <name><![CDATA[iq_ref_FR_safe1]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>15</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>16</channel>
-                                    <name><![CDATA[road_surface_model.v_wheel_fl]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>16</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>17</channel>
-                                    <name><![CDATA[road_surface_model.v_wheel_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>17</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>18</channel>
-                                    <name><![CDATA[Te_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>18</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>19</channel>
-                                    <name><![CDATA[Te_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>19</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>20</channel>
-                                    <name><![CDATA[Tload_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>20</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>21</channel>
-                                    <name><![CDATA[Tload_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>21</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>22</channel>
-                                    <name><![CDATA[Subsystem4.iq_meas_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>22</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>23</channel>
-                                    <name><![CDATA[Subsystem5.iq_meas_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>23</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>24</channel>
-                                    <name><![CDATA[Subsystem4.id_meas_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>24</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>25</channel>
-                                    <name><![CDATA[Subsystem5.id_meas_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>25</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>26</channel>
-                                    <name><![CDATA[Subsystem4.Nr]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>26</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>27</channel>
-                                    <name><![CDATA[Subsystem5.Nr1]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>27</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>28</channel>
-                                    <name><![CDATA[muFL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>28</row>
-                                    <viewports>
-                                        <num_viewport>6</num_viewport>
-                                   </viewports>
-                               </analog>
-                                <analog>
-                                    <channel>29</channel>
-                                    <name><![CDATA[muFR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>29</row>
                                     <viewports>
                                         <num_viewport>6</num_viewport>
                                    </viewports>
@@ -1262,8 +888,8 @@ SETTINGS_DIR = get_settings_dir_path()
                         </scope>
                         </presets>
                     <capture>
-                        <time_interval>4.06</time_interval>
-                        <sample_rate>500000.0</sample_rate>
+                        <time_interval>10.0</time_interval>
+                        <sample_rate>200.0</sample_rate>
                         <background_color>white</background_color>
                         <layout>Grid</layout>
                         <legend>True</legend>
@@ -1302,30 +928,6 @@ SETTINGS_DIR = get_settings_dir_path()
                                </analog>
                             <analog>
                                     <channel>2</channel>
-                                    <name><![CDATA[Fx_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>2</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>3</channel>
-                                    <name><![CDATA[Fx_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>3</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>4</channel>
                                     <name><![CDATA[yaw_rate]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
@@ -1333,11 +935,10 @@ SETTINGS_DIR = get_settings_dir_path()
                                     <coupling>False</coupling>
                                     <row>4</row>
                                     <viewports>
-                                        <num_viewport>2</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
-                                    <channel>5</channel>
+                                    <channel>3</channel>
                                     <name><![CDATA[yaw_angle]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
@@ -1345,60 +946,35 @@ SETTINGS_DIR = get_settings_dir_path()
                                     <coupling>False</coupling>
                                     <row>5</row>
                                     <viewports>
-                                        <num_viewport>2</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
-                                    <channel>6</channel>
-                                    <name><![CDATA[iq_driver_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>6</row>
-                                    <viewports>
-                                        <num_viewport>3</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>7</channel>
-                                    <name><![CDATA[iq_driver_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>7</row>
-                                    <viewports>
-                                        <num_viewport>3</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>8</channel>
-                                    <name><![CDATA[iq_ref_FL_safe]]></name>
+                                    <channel>4</channel>
+                                    <name><![CDATA[FL.mechanical speed]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>8</row>
                                     <viewports>
-                                        <num_viewport>3</num_viewport>
+                                        <num_viewport>5</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
-                                    <channel>9</channel>
-                                    <name><![CDATA[iq_ref_FR_safe]]></name>
+                                    <channel>5</channel>
+                                    <name><![CDATA[FR.mechanical speed]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>9</row>
                                     <viewports>
-                                        <num_viewport>3</num_viewport>
+                                        <num_viewport>5</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
-                                    <channel>10</channel>
-                                    <name><![CDATA[delta_iq_slip_FL]]></name>
+                                    <channel>6</channel>
+                                    <name><![CDATA[road_surface_model.v_wheel_fl]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -1409,8 +985,8 @@ SETTINGS_DIR = get_settings_dir_path()
                                    </viewports>
                                </analog>
                             <analog>
-                                    <channel>11</channel>
-                                    <name><![CDATA[delta_iq_slip_FR]]></name>
+                                    <channel>7</channel>
+                                    <name><![CDATA[road_surface_model.v_wheel_FR]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -1421,219 +997,99 @@ SETTINGS_DIR = get_settings_dir_path()
                                    </viewports>
                                </analog>
                             <analog>
-                                    <channel>12</channel>
-                                    <name><![CDATA[safety_active]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>12</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>13</channel>
-                                    <name><![CDATA[tc_active]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>13</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>14</channel>
-                                    <name><![CDATA[FL.mechanical speed]]></name>
+                                    <channel>8</channel>
+                                    <name><![CDATA[iq_ref_FL_safe1]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>14</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
+                                        <num_viewport>6</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
-                                    <channel>15</channel>
-                                    <name><![CDATA[FR.mechanical speed]]></name>
+                                    <channel>9</channel>
+                                    <name><![CDATA[iq_ref_FR_safe1]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>15</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>16</channel>
-                                    <name><![CDATA[road_surface_model.v_wheel_fl]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>16</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>17</channel>
-                                    <name><![CDATA[road_surface_model.v_wheel_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>17</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>18</channel>
-                                    <name><![CDATA[Te_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>18</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>19</channel>
-                                    <name><![CDATA[Te_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>19</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>20</channel>
-                                    <name><![CDATA[Tload_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>20</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>21</channel>
-                                    <name><![CDATA[Tload_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>21</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>22</channel>
-                                    <name><![CDATA[Subsystem4.iq_meas_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>22</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>23</channel>
-                                    <name><![CDATA[Subsystem5.iq_meas_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>23</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>24</channel>
-                                    <name><![CDATA[Subsystem4.id_meas_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>24</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>25</channel>
-                                    <name><![CDATA[Subsystem5.id_meas_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>25</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>26</channel>
-                                    <name><![CDATA[Subsystem4.Nr]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>26</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>27</channel>
-                                    <name><![CDATA[Subsystem5.Nr1]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>27</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>28</channel>
-                                    <name><![CDATA[muFL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>28</row>
-                                    <viewports>
                                         <num_viewport>6</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
-                                    <channel>29</channel>
-                                    <name><![CDATA[muFR]]></name>
+                                    <channel>10</channel>
+                                    <name><![CDATA[FL_input_raw]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
-                                    <row>29</row>
+                                    <row>12</row>
                                     <viewports>
-                                        <num_viewport>6</num_viewport>
+                                        <num_viewport>4</num_viewport>
+                                   </viewports>
+                               </analog>
+                            <analog>
+                                    <channel>11</channel>
+                                    <name><![CDATA[FR_input_raw]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>13</row>
+                                    <viewports>
+                                        <num_viewport>4</num_viewport>
+                                   </viewports>
+                               </analog>
+                            <analog>
+                                    <channel>12</channel>
+                                    <name><![CDATA[iq_driver_FL_mag]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>6</row>
+                                    <viewports>
+                                        <num_viewport>3</num_viewport>
+                                   </viewports>
+                               </analog>
+                            <analog>
+                                    <channel>13</channel>
+                                    <name><![CDATA[iq_driver_FR_mag]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>7</row>
+                                    <viewports>
+                                        <num_viewport>3</num_viewport>
+                                   </viewports>
+                               </analog>
+                            <analog>
+                                    <channel>14</channel>
+                                    <name><![CDATA[iq_driver_FL]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>2</row>
+                                    <viewports>
+                                        <num_viewport>2</num_viewport>
+                                   </viewports>
+                               </analog>
+                            <analog>
+                                    <channel>15</channel>
+                                    <name><![CDATA[iq_driver_FR]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>3</row>
+                                    <viewports>
+                                        <num_viewport>2</num_viewport>
                                    </viewports>
                                </analog>
                         </analog_signals>
@@ -1641,7 +1097,7 @@ SETTINGS_DIR = get_settings_dir_path()
                          </digital_signals>
                     </capture>
                     <scope>
-                        <time_base>0.005 </time_base>
+                        <time_base>1.0 </time_base>
                         <background_color>white</background_color>
                         <layout>Grid</layout>
                         <legend>True</legend>
@@ -1752,31 +1208,31 @@ SETTINGS_DIR = get_settings_dir_path()
                                </analog>
                             <analog>
                                     <channel>8</channel>
-                                    <name><![CDATA[iq_ref_FL_safe]]></name>
+                                    <name><![CDATA[FL.mechanical speed]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>8</row>
                                     <viewports>
-                                        <num_viewport>3</num_viewport>
+                                        <num_viewport>5</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
                                     <channel>9</channel>
-                                    <name><![CDATA[iq_ref_FR_safe]]></name>
+                                    <name><![CDATA[FR.mechanical speed]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>9</row>
                                     <viewports>
-                                        <num_viewport>3</num_viewport>
+                                        <num_viewport>5</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
                                     <channel>10</channel>
-                                    <name><![CDATA[delta_iq_slip_FL]]></name>
+                                    <name><![CDATA[road_surface_model.v_wheel_fl]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -1788,7 +1244,7 @@ SETTINGS_DIR = get_settings_dir_path()
                                </analog>
                             <analog>
                                     <channel>11</channel>
-                                    <name><![CDATA[delta_iq_slip_FR]]></name>
+                                    <name><![CDATA[road_surface_model.v_wheel_FR]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -1800,216 +1256,48 @@ SETTINGS_DIR = get_settings_dir_path()
                                </analog>
                             <analog>
                                     <channel>12</channel>
-                                    <name><![CDATA[safety_active]]></name>
+                                    <name><![CDATA[Te_FL]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>12</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
+                                        <num_viewport>4</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
                                     <channel>13</channel>
-                                    <name><![CDATA[tc_active]]></name>
+                                    <name><![CDATA[Te_FR]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>13</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
+                                        <num_viewport>4</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
                                     <channel>14</channel>
-                                    <name><![CDATA[FL.mechanical speed]]></name>
+                                    <name><![CDATA[iq_ref_FL_safe1]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>14</row>
                                     <viewports>
-                                        <num_viewport>5</num_viewport>
+                                        <num_viewport>6</num_viewport>
                                    </viewports>
                                </analog>
                             <analog>
                                     <channel>15</channel>
-                                    <name><![CDATA[FR.mechanical speed]]></name>
+                                    <name><![CDATA[iq_ref_FR_safe1]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
                                     <coupling>False</coupling>
                                     <row>15</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>16</channel>
-                                    <name><![CDATA[road_surface_model.v_wheel_fl]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>16</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>17</channel>
-                                    <name><![CDATA[road_surface_model.v_wheel_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>17</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>18</channel>
-                                    <name><![CDATA[Te_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>18</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>19</channel>
-                                    <name><![CDATA[Te_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>19</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>20</channel>
-                                    <name><![CDATA[Tload_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>20</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>21</channel>
-                                    <name><![CDATA[Tload_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>21</row>
-                                    <viewports>
-                                        <num_viewport>4</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>22</channel>
-                                    <name><![CDATA[Subsystem4.iq_meas_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>22</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>23</channel>
-                                    <name><![CDATA[Subsystem5.iq_meas_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>23</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>24</channel>
-                                    <name><![CDATA[Subsystem4.id_meas_FL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>24</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>25</channel>
-                                    <name><![CDATA[Subsystem5.id_meas_FR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>25</row>
-                                    <viewports>
-                                        <num_viewport>2</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>26</channel>
-                                    <name><![CDATA[Subsystem4.Nr]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>26</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>27</channel>
-                                    <name><![CDATA[Subsystem5.Nr1]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>27</row>
-                                    <viewports>
-                                        <num_viewport>5</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>28</channel>
-                                    <name><![CDATA[muFL]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>28</row>
-                                    <viewports>
-                                        <num_viewport>6</num_viewport>
-                                   </viewports>
-                               </analog>
-                            <analog>
-                                    <channel>29</channel>
-                                    <name><![CDATA[muFR]]></name>
-                                    <is_locked>False</is_locked>
-                                    <vertical_scale>Auto</vertical_scale>
-                                    <vertical_offset>0.0</vertical_offset>
-                                    <coupling>False</coupling>
-                                    <row>29</row>
                                     <viewports>
                                         <num_viewport>6</num_viewport>
                                    </viewports>
@@ -2073,7 +1361,7 @@ widgetValue = None
 widgetValue = hil.model_read('Subsystem4.nr1')
 ]]></on_timer_code>
                 <on_start_code_source><![CDATA[Macro code]]></on_start_code_source>
-                <inputValue><![CDATA[0.75]]></inputValue>
+                <inputValue><![CDATA[0.6100000000000001]]></inputValue>
                 <min>-1.0</min>
                 <max>1.0</max>
                 <step>0.01</step>
@@ -2141,7 +1429,7 @@ widgetValue = None
 widgetValue = hil.model_read('Subsystem5.nr')
 ]]></on_timer_code>
                 <on_start_code_source><![CDATA[Macro code]]></on_start_code_source>
-                <inputValue><![CDATA[0.75]]></inputValue>
+                <inputValue><![CDATA[-0.21999999999999997]]></inputValue>
                 <min>-1.0</min>
                 <max>1.0</max>
                 <step>0.01</step>
@@ -2209,7 +1497,7 @@ widgetValue = None
 widgetValue = hil.model_read('EI')
 ]]></on_timer_code>
                 <on_start_code_source><![CDATA[Macro code]]></on_start_code_source>
-                <inputValue><![CDATA[1.0]]></inputValue>
+                <inputValue><![CDATA[0]]></inputValue>
                 <min>0.0</min>
                 <max>1.0</max>
                 <step>1.0</step>
@@ -2277,7 +1565,7 @@ widgetValue = None
 widgetValue = hil.model_read('road_surface_model.mu_scalefl')
 ]]></on_timer_code>
                 <on_start_code_source><![CDATA[Macro code]]></on_start_code_source>
-                <inputValue><![CDATA[3.0]]></inputValue>
+                <inputValue><![CDATA[0.9]]></inputValue>
                 <min>0.0</min>
                 <max>3.0</max>
                 <step>0.1</step>
@@ -2346,7 +1634,7 @@ widgetValue = None
 widgetValue = hil.model_read('road_surface_model.mu_scalefr')
 ]]></on_timer_code>
                 <on_start_code_source><![CDATA[Macro code]]></on_start_code_source>
-                <inputValue><![CDATA[1.6]]></inputValue>
+                <inputValue><![CDATA[1.0]]></inputValue>
                 <min>0.0</min>
                 <max>3.0</max>
                 <step>0.1</step>
@@ -2355,6 +1643,123 @@ widgetValue = hil.model_read('road_surface_model.mu_scalefr')
                     <y>816</y>
                     <width>288</width>
                     <height>48</height>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>06288bd5850711f19115bcf105c90459</id>
+                <name><![CDATA[Macro]]></name>
+                <type>Macro</type>
+                <description><![CDATA[]]></description>
+                <on_click_code active="True"><![CDATA[
+
+for name in [
+    "iq_driver_FL",
+    "iq_driver_FR",
+    "iq_driver_FL_mag",
+    "iq_driver_FR_mag",
+    "iq_ref_FL_safe1",
+    "iq_ref_FR_safe1",
+]:
+    try:
+        print("{} = {}".format(
+            name,
+            hil.read_analog_signal(name=name)
+        ))
+    except Exception as error:
+        print("{} ERROR: {}".format(name, error))]]></on_click_code>
+                <on_start_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on simulation start.
+# NOTE: Variables specified here will be available in other handlers.
+# HIL API is imported as 'hil'
+# SCADA API is imported as 'panel'
+# SCADA API constants are imported as 'api_const'
+# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
+# This object can be used as an argument in SCADA API functions.
+
+]]></on_start_code>
+                <on_timer_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on timer event.
+# HIL API is imported as 'hil'
+# SCADA API is imported as 'panel'
+# SCADA API constants are imported as 'api_const'
+# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
+# This object can be used as an argument in SCADA API functions.
+
+]]></on_timer_code>
+                <run_each>250</run_each>
+                <on_stop_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed after simulation is stopped.
+# HIL API is imported as 'hil'
+# SCADA API is imported as 'panel'
+# SCADA API constants are imported as 'api_const'
+# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
+# This object can be used as an argument in SCADA API functions.
+
+]]></on_stop_code>
+                <widget_settings>
+                    <x>557</x>
+                    <y>850</y>
+                    <width>128</width>
+                    <height>40</height>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>641fe0bc850711f19cd2bcf105c90459</id>
+                <name><![CDATA[Macro1]]></name>
+                <type>Macro</type>
+                <description><![CDATA[]]></description>
+                <on_click_code active="True"><![CDATA[from typhoon.api import hil
+
+for name in [
+    "road_surface_model.slip_fl",
+    "road_surface_model.slip_fr",
+    "Fx_FL",
+    "Fx_FR",
+    "iq_driver_FL_mag",
+    "iq_driver_FR_mag",
+]:
+    print("{} = {}".format(
+        name,
+        hil.read_analog_signal(name=name)
+    ))]]></on_click_code>
+                <on_start_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on simulation start.
+# NOTE: Variables specified here will be available in other handlers.
+# HIL API is imported as 'hil'
+# SCADA API is imported as 'panel'
+# SCADA API constants are imported as 'api_const'
+# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
+# This object can be used as an argument in SCADA API functions.
+
+]]></on_start_code>
+                <on_timer_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on timer event.
+# HIL API is imported as 'hil'
+# SCADA API is imported as 'panel'
+# SCADA API constants are imported as 'api_const'
+# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
+# This object can be used as an argument in SCADA API functions.
+
+]]></on_timer_code>
+                <run_each>250</run_each>
+                <on_stop_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed after simulation is stopped.
+# HIL API is imported as 'hil'
+# SCADA API is imported as 'panel'
+# SCADA API constants are imported as 'api_const'
+# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
+# This object can be used as an argument in SCADA API functions.
+
+]]></on_stop_code>
+                <widget_settings>
+                    <x>680</x>
+                    <y>784</y>
+                    <width>128</width>
+                    <height>40</height>
                     <appearance><![CDATA[Flat]]></appearance>
                     <hierarchy_position><![CDATA[1]]></hierarchy_position>
                     <is_background><![CDATA[False]]></is_background>

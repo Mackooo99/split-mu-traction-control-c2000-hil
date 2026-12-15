@@ -6,8 +6,8 @@ version = 4.2
 
 model "SMSM_bigP_2inv_controlled" {
     configuration {
-        hil_device = "HIL604"
-        hil_configuration_id = 1
+        hil_device = "HIL404"
+        hil_configuration_id = 4
         simulation_method = exact
         simulation_time_step = auto
         simulation_discret_scaling = 1.0
@@ -17,9 +17,9 @@ model "SMSM_bigP_2inv_controlled" {
         enb_gds_oversampling = True
         show_modes = False
         device_ao_limit_enable = False
-        reset_analog_outputs_on_sim_stop = True
+        reset_analog_outputs_on_sim_stop = False
         reset_analog_outputs_on_sim_stop_mode = Offset values
-        reset_digital_outputs_on_sim_stop = True
+        reset_digital_outputs_on_sim_stop = False
         vhil_adio_loopback = False
         dma_enable = False
         cpl_stb = False
@@ -38,12 +38,12 @@ model "SMSM_bigP_2inv_controlled" {
         export_ss_to_pickle = False
         ground_scope_core = False
         dss_num_tol = 1e-15
-        cce_platform = "launchxl-f28379d"
+        cce_platform = "generic"
         cce_use_relative_names = False
         cce_type_mapping_real = "double"
         cce_type_mapping_uint = "unsigned int"
         cce_type_mapping_int = "int"
-        cce_platform = "launchxl-f28379d"
+        cce_platform = "generic"
         cce_use_relative_names = False
         cce_type_mapping_real = "double"
         cce_type_mapping_uint = "unsigned int"
@@ -4704,42 +4704,11 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         ]
 
         component "core/Initial Settings" "Initial Settings1" {
-            analog_outputs = "[\'AO3;..Fx_FL_kN.value;0.25;1.5;True;0;3\', \'AO4;..Fx_FR_kN.value;0.25;1.5;True;0;3\', \'AO5;..yaw_rate.value;1.0;1.5;True;0;3\', \'AO6;..yaw_angle.value;3.0;1.5;True;0;3\', \'AO1;..road_surface_model.slip_fl.value;1.5;1.5;True;0;3\', \'AO2;..road_surface_model.slip_fr.value;1.5;1.5;True;0;3\', \'AO7;..iq_driver_FL.value;0.05;0.00;True;0;3\', \'AO8;..iq_driver_FR.value;0.05;0.00;True;0;3\']"
+            analog_outputs = "[\'AO6;..iq_driver_FR_mag.value;20;0;True;0;3\', \'AO5;..iq_driver_FL_mag.value;20;0;True;0;3\', \'AO3;..Fx_FL.value;4000;1.5;True;0;3\', \'AO4;..Fx_FR.value;4000;1.5;True;0;3\', \'AO1;..road_surface_model.slip_fl.value;0.667;1.5;True;0;3\', \'AO2;..road_surface_model.slip_fr.value;0.667;1.5;True;0;3\']"
             model_load_legacy = "1"
         }
         [
-            position = 12564, 8724
-        ]
-
-        component "core/PWM Analyzer" "PWM Analyzer1" {
-            execution_rate = "0.0002"
-            input1 = "3"
-            input2 = "5"
-            sec_ch_en = "True"
-        }
-        [
-            position = 11512, 8660
-        ]
-
-        component "core/Bus Selector" "Bus Selector1" {
-            signal_indexes = "[[0], [1]]"
-        }
-        [
-            position = 11672, 8628
-        ]
-
-        component "core/Gain" Gain28 {
-            gain = "60"
-        }
-        [
-            position = 11788, 8600
-        ]
-
-        component "core/Gain" Gain29 {
-            gain = "60"
-        }
-        [
-            position = 11792, 8668
+            position = 12776, 8768
         ]
 
         component "core/Limit" Limit1 {
@@ -4810,6 +4779,198 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         }
         [
             position = 10072, 8188
+        ]
+
+        component "core/Analog Input" FL_input {
+            addr = "5"
+            execution_rate = "Ts"
+        }
+        [
+            position = 11516, 8588
+        ]
+
+        component "core/Analog Input" FR_input {
+            addr = "6"
+            execution_rate = "Ts"
+        }
+        [
+            position = 11516, 8672
+        ]
+
+        component "core/Gain" Gain32 {
+            gain = "19"
+        }
+        [
+            position = 11784, 8584
+        ]
+
+        component "core/Gain" Gain33 {
+            gain = "19"
+        }
+        [
+            position = 11768, 8676
+        ]
+
+        component "core/Probe" FL_input_raw {
+        }
+        [
+            position = 11636, 8504
+        ]
+
+        component "core/Probe" FR_input_raw {
+        }
+        [
+            position = 11644, 8812
+        ]
+
+        component "core/Abs" Abs1 {
+        }
+        [
+            position = 13196, 7472
+        ]
+
+        component "core/Probe" iq_driver_FL_mag {
+        }
+        [
+            position = 13272, 7472
+        ]
+
+        component "core/Abs" Abs2 {
+        }
+        [
+            position = 13052, 7320
+        ]
+
+        component "core/Probe" iq_driver_FR_mag {
+        }
+        [
+            position = 13132, 7320
+        ]
+
+        component "core/C function" restore_iq_sign {
+            arb_defs = "/*Begin code section*/
+
+/*End code section*/"
+            init_fnc = "/*Begin code section*/
+
+/*End code section*/"
+            input_terminals = "real iq_mag_FL;real iq_mag_FR;real iq_driver_FL;real iq_driver_FR;"
+            input_terminals_dimensions = "inherit;inherit;inherit;inherit"
+            input_terminals_feedthrough = "True;True;True;True"
+            input_terminals_show_labels = "False;False;False;False"
+            output_fnc = "/*Begin code section*/
+/*Begin code section*/
+
+double eps = 0.001;
+
+/*
+ * The external controller transfers current magnitudes.
+ * Restore the motor-coordinate sign using the original
+ * signed driver command generated inside the HIL model.
+ */
+
+if (iq_driver_FL > eps)
+{
+    iq_signed_FL = iq_mag_FL;
+}
+else if (iq_driver_FL < -eps)
+{
+    iq_signed_FL = -iq_mag_FL;
+}
+else
+{
+    iq_signed_FL = 0.0;
+}
+
+if (iq_driver_FR > eps)
+{
+    iq_signed_FR = iq_mag_FR;
+}
+else if (iq_driver_FR < -eps)
+{
+    iq_signed_FR = -iq_mag_FR;
+}
+else
+{
+    iq_signed_FR = 0.0;
+}
+
+/*End code section*/
+/*End code section*/"
+            output_terminals = "real iq_signed_FL;real iq_signed_FR;"
+            output_terminals_dimensions = "inherit;inherit"
+            output_terminals_feedthrough = "True;True"
+            output_terminals_show_labels = "False;False"
+            update_fnc = "/*Begin code section*/
+
+/*End code section*/"
+        }
+        [
+            position = 12288, 8672
+            size = 144, 128
+        ]
+
+        component "core/Probe" iq_safe_FR_sign {
+        }
+        [
+            position = 12436, 8828
+        ]
+
+        component "core/Probe" iq_safe_FL_sign {
+        }
+        [
+            position = 12432, 8528
+        ]
+
+        component "core/Offset" Offset1 {
+            const_val = "-0.0505"
+        }
+        [
+            position = 11644, 8584
+            size = 48, 48
+        ]
+
+        component "core/Offset" Offset2 {
+            const_val = "-00.0515"
+        }
+        [
+            position = 11644, 8680
+            size = 48, 48
+        ]
+
+        component "core/Low-Pass Filter" "Low-Pass Filter1" {
+            _tunable = "True"
+            frequency = "200"
+        }
+        [
+            position = 11716, 8584
+        ]
+
+        component "core/Low-Pass Filter" "Low-Pass Filter2" {
+            _tunable = "True"
+            frequency = "200"
+        }
+        [
+            position = 11708, 8672
+        ]
+
+        component "core/Constant" Constant1 {
+            value = "0.2"
+        }
+        [
+            position = 12884, 8524
+        ]
+
+        component "core/Probe" Constant_FL {
+        }
+        [
+            position = 13060, 8480
+        ]
+
+        component "core/Probe" Constant_FR {
+        }
+        [
+            position = 13056, 8564
         ]
 
         tag Goto1 {
@@ -5059,7 +5220,7 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             direction = in
         }
         [
-            position = 12096, 8752
+            position = 12484, 8716
             size = 60, 20
         ]
 
@@ -5070,7 +5231,7 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             direction = in
         }
         [
-            position = 12068, 8536
+            position = 12484, 8628
             size = 60, 20
         ]
 
@@ -5234,16 +5395,6 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             position = 12560, 8104
         ]
 
-        junction Junction101 sp
-        [
-            position = 12016, 8676
-        ]
-
-        junction Junction102 sp
-        [
-            position = 12016, 8600
-        ]
-
         junction Junction103 sp
         [
             position = 9804, 7900
@@ -5252,6 +5403,61 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         junction Junction104 sp
         [
             position = 9816, 7916
+        ]
+
+        junction Junction107 sp
+        [
+            position = 13056, 7532
+        ]
+
+        junction Junction108 sp
+        [
+            position = 13016, 7380
+        ]
+
+        junction Junction109 sp
+        [
+            position = 12052, 8600
+        ]
+
+        junction Junction110 sp
+        [
+            position = 12048, 8676
+        ]
+
+        junction Junction111 sp
+        [
+            position = 12980, 7384
+        ]
+
+        junction Junction112 sp
+        [
+            position = 13032, 7528
+        ]
+
+        junction Junction113 sp
+        [
+            position = 12392, 8716
+        ]
+
+        junction Junction114 sp
+        [
+            position = 12400, 8628
+        ]
+
+        junction Junction115 sp
+        [
+            position = 11580, 8588
+        ]
+
+        junction Junction116 sp
+        [
+            position = 11552, 8672
+        ]
+
+        junction Junction117 sp
+        [
+            position = 13024, 8524
         ]
 
         connect Ia.n_node FR.a_in as Connection1614
@@ -5414,10 +5620,6 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         [
             breakpoints = 12692, 7752; 12964, 7752
         ]
-        connect iq_driver_FL.in Junction80 as Connection2257
-        [
-            breakpoints = 12960, 7452; 12628, 7452; 12628, 7448; 12628, 7612; 12692, 7612; 12692, 7688
-        ]
         connect slip_controller.tc_active Junction86 as Connection2277
         connect Junction86 "Rate Transition4.in" as Connection2278
         connect tc_active.in Junction86 as Connection2279
@@ -5454,7 +5656,6 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         [
             breakpoints = 12552, 7660; 12764, 7660; 12764, 7684; 12864, 7684; 12864, 7684; 12964, 7684
         ]
-        connect iq_driver_FR.in Junction96 as Connection2314
         connect "Trofazni invertor1.En" Junction97 as Connection2316
         [
             breakpoints = 8996, 8616
@@ -5493,26 +5694,15 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         [
             breakpoints = 12292, 7912
         ]
-        connect "PWM Analyzer1.duty_cycle" "Bus Selector1.in" as Connection2330
-        connect "Bus Selector1.out" Gain28.in as Connection2331
-        connect "Bus Selector1.out1" Gain29.in as Connection2332
         connect iq_ref_FR_safe.in "Rate Transition2.out" as Connection2337
         [
             breakpoints = 14416, 7868; 13796, 7868
         ]
-        connect iq_ref_FR_safe1.in Junction101 as Connection2338
-        connect Junction101 Limit2.out as Connection2339
-        connect Goto69 Junction101 as Connection2340
         connect "Rate Transition1.out" iq_ref_FL_safe.in as Connection2341
         [
             breakpoints = 13780, 7780
         ]
-        connect Limit1.out Junction102 as Connection2342
-        connect Junction102 iq_ref_FL_safe1.in as Connection2343
-        connect Goto68 Junction102 as Connection2344
-        connect Gain28.out "Rate Transition11.in" as Connection2345
         connect "Rate Transition11.out" Limit1.in as Connection2346
-        connect Gain29.out "Rate Transition12.in" as Connection2347
         connect "Rate Transition12.out" Limit2.in as Connection2348
         connect Junction75 Junction103 as Connection2349
         [
@@ -5525,6 +5715,66 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
         connect Gain31.in Junction104 as Connection2354
         connect Gain30.out Fx_FR_kN.in as Connection2355
         connect Gain31.out Fx_FL_kN.in as Connection2356
+        connect iq_driver_FL.in Junction107 as Connection2367
+        connect Junction107 Junction80 as Connection2368
+        [
+            breakpoints = 12960, 7452; 12628, 7452; 12628, 7448; 12628, 7612; 12692, 7612; 12692, 7688
+        ]
+        connect Abs1.in Junction107 as Connection2369
+        connect iq_driver_FR.in Junction108 as Connection2371
+        connect Junction108 Junction96 as Connection2372
+        connect Abs2.in Junction108 as Connection2373
+        connect Junction109 iq_ref_FL_safe1.in as Connection2376
+        connect restore_iq_sign.iq_mag_FL Junction109 as Connection2377
+        connect iq_ref_FR_safe1.in Junction110 as Connection2378
+        connect restore_iq_sign.iq_mag_FR Junction110 as Connection2380
+        connect Limit1.out Junction109 as Connection2381
+        connect Junction110 Limit2.out as Connection2383
+        [
+            breakpoints = 12016, 8676
+        ]
+        connect Abs2.out Junction111 as Connection2385
+        connect Junction111 iq_driver_FR_mag.in as Connection2386
+        connect restore_iq_sign.iq_driver_FL Junction111 as Connection2387
+        connect Abs1.out Junction112 as Connection2388
+        connect Junction112 iq_driver_FL_mag.in as Connection2389
+        connect restore_iq_sign.iq_driver_FR Junction112 as Connection2390
+        connect Goto69 Junction113 as Connection2391
+        connect Junction113 restore_iq_sign.iq_signed_FR as Connection2392
+        connect iq_safe_FR_sign.in Junction113 as Connection2393
+        connect Goto68 Junction114 as Connection2394
+        connect Junction114 restore_iq_sign.iq_signed_FL as Connection2395
+        connect iq_safe_FL_sign.in Junction114 as Connection2396
+        connect FL_input.out Junction115 as Connection2402
+        connect Junction115 FL_input_raw.in as Connection2403
+        [
+            breakpoints = 11576, 8588
+        ]
+        connect Offset1.in Junction115 as Connection2404
+        connect Gain32.out "Rate Transition11.in" as Connection2405
+        connect Gain33.out "Rate Transition12.in" as Connection2408
+        [
+            breakpoints = 11852, 8664
+        ]
+        connect FR_input.out Junction116 as Connection2410
+        connect Junction116 FR_input_raw.in as Connection2411
+        [
+            breakpoints = 11552, 8672
+        ]
+        connect Offset2.in Junction116 as Connection2412
+        connect Offset1.out "Low-Pass Filter1.in" as Connection2413
+        connect "Low-Pass Filter1.out" Gain32.in as Connection2414
+        connect Gain33.in "Low-Pass Filter2.out" as Connection2415
+        connect "Low-Pass Filter2.in" Offset2.out as Connection2416
+        connect Constant1.out Junction117 as Connection2418
+        [
+            breakpoints = 12916, 8524
+        ]
+        connect Junction117 Constant_FL.in as Connection2419
+        [
+            breakpoints = 13028, 8524
+        ]
+        connect Constant_FR.in Junction117 as Connection2420
     }
 
     logically_deleted {
@@ -5592,9 +5842,11 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             execution_rate = "inherit"
         }
 
-        "core/Bus Selector" {
-            signal_indexes = "[0]"
-            execution_rate = "inherit"
+        "core/Analog Input" {
+            addr = "1"
+            ai_offset = "0"
+            ai_gain = "1"
+            execution_rate = "100e-6"
         }
 
         "core/Bus Split" {
@@ -5693,23 +5945,17 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             execution_rate = "inherit"
         }
 
+        "core/Low-Pass Filter" {
+            frequency = "500"
+            init_out = "0"
+            unit = "Hz"
+            execution_rate = "inherit"
+            _tunable = "False"
+        }
+
         "core/Mathematical function" {
             mathematical_fn = "exponential"
             execution_rate = "inherit"
-        }
-
-        "core/PWM Analyzer" {
-            input1 = "1"
-            input1_logic = "active high"
-            sec_ch_en = "False"
-            input2 = "2"
-            input2_logic = "active high"
-            cross_ch_analysis = "None"
-            angle_unit = "Degrees"
-            min_max_en = "False"
-            channel = "0"
-            execution_rate = "100e-6"
-            _supported_platforms = "[\'hil\', \'vhil\']"
         }
 
         "core/Probe" {
@@ -5813,6 +6059,12 @@ if ((tc_active > 0.5) || (yaw_active > 0.5)) {
             visible = "True"
             override_signal_name = "False"
             signal_name = ""
+        }
+
+        "core/Offset" {
+            const_val = "0"
+            const_val_type = "real"
+            execution_rate = "inherit"
         }
 
         "core/Rate Transition" {
