@@ -1,3 +1,63 @@
+# Split-μ Traction and Yaw Control: TI C2000 Controller with Typhoon HIL
+
+Traction and yaw control for a front-wheel-drive electric vehicle with one motor per front wheel, driving on a **split-μ road** (different friction under the left and right wheel). The vehicle, motors and road are simulated in real time on a **Typhoon HIL404**, and the controller runs on a **TI TMS320F28379D** (C2000) microcontroller connected to the HIL through analog I/O (**controller-in-the-loop**).
+
+| Part | Author |
+| --- | --- |
+| Typhoon HIL vehicle dynamics model, induction-machine control code and the model documentation below (everything outside `controller/`) | [Ognjen Peric](https://github.com/ognjen217) |
+| Embedded controller, HIL I/O interface and unit tests (`controller/`) | [Marija Ninković](https://github.com/Mackooo99) |
+
+## Embedded controller (`controller/traction_controll_f28379d_v1/traction_control_f28379d`)
+
+The controller runs in a 10 kHz ADC-triggered interrupt (`lab_main.c`): read sensors → `Controller_step()` → write safe current references.
+
+```text
+HIL AO ──ADC──> hardware_io.c ──> signal_scaling.c ──> ControllerInputs
+                                                        │
+                 ┌──────────────────────────────────────┤
+                 ▼                       ▼              ▼
+     traction_controller.c       yaw_controller.c   fault checks
+      (per-wheel slip PI)      (yaw rate/angle + Fx feedforward)
+                 └───────────┬───────────┘
+                             ▼
+                    safety_allocator.c  ──> iq_safe_FL / iq_safe_FR
+                             │
+                  ePWM7 ──> PWM-DAC3/4 ──> HIL AI5/AI6
+```
+
+- **Traction controller** (`app/traction_controller.c`): per-wheel slip filtering, PI control towards the reference slip with anti-windup, integrator decay and saturation, hysteresis with confirmation counters for activation and release, and separate apply/release rate limits on the current reduction.
+- **Yaw controller** (`app/yaw_controller.c`): tracks yaw-rate and yaw-angle references, with a feedforward term from the left/right longitudinal force difference, dead zones, command limit and slew-rate limit.
+- **Safety allocator** (`app/safety_allocator.c`): combines the driver request with the traction reductions and the yaw command into safe q-axis current references per wheel, with NaN-safe clamping; on an input or hardware fault the controller falls back to a safe current.
+- **Hardware I/O** (`hardware/`): ADC channel mapping, scaling to physical units, sign restoration of driver currents, input-range fault detection, and output through ePWM7 and the PWM-DAC to the HIL analog inputs.
+- All tuning parameters are in `app/controller_config.h`.
+
+### Unit tests
+
+The control logic is plain C99 and is tested on a PC, without the microcontroller:
+
+```bash
+cd controller/traction_controll_f28379d_v1/traction_control_f28379d
+gcc -std=c99 -Wall -I. -Iapp tests/test_controller.c app/controller.c \
+    app/traction_controller.c app/yaw_controller.c app/safety_allocator.c -lm -o test_controller
+./test_controller
+gcc -std=c99 -Wall -I. -Iapp tests/test_signal_scaling.c hardware/signal_scaling.c -lm -o test_signal_scaling
+./test_signal_scaling
+```
+
+The same tests run in GitHub Actions on every push (`.github/workflows/controller-tests.yml`).
+
+### Building for the F28379D
+
+Open the folder as a project in Code Composer Studio (C2000 compiler). TI C2000Ware `driverlib` and device-support files are included under `device/` (vendor code). `experiments/` holds the stand-alone HIL I/O validation program and is excluded from the build.
+
+### Status
+
+- Controller → HIL output path (ePWM7 → PWM-DAC → AI5/AI6) and HIL → controller analog inputs have been validated on the bench.
+- Closed-loop split-μ experiments use a straight-line scenario with zero yaw references.
+- Downloading the program over the XDS100 debug probe was still unresolved in the latest bench session; see `HIL_TCS_handoff_status_2026-07-21.txt` (in Serbian) for the detailed bench status and channel mapping.
+
+---
+
 # SMSM BigP 2-Inverter Vehicle Dynamics Model
 
 Typhoon HIL schematic model for a simplified front-wheel-drive electric vehicle with two independently controlled PMSM/SMSM traction motors, one motor per driven front wheel.

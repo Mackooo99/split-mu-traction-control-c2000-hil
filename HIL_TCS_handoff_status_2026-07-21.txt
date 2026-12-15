@@ -1,0 +1,467 @@
+HIL404 – TMS320F28379D TRACTION CONTROL
+STATUS I HANDOFF ZA NASTAVAK RADA
+Datum: 21.07.2026.
+
+
+
+============================================================
+2. ŠTA JE POTVRĐENO DA RADI
+============================================================
+
+2.1. Kontroler -> HIL404
+
+Potvrđeno je generisanje izlaza preko:
+
+- GPIO157 / ePWM7A -> PWM-DAC3 -> HIL AI5 -> FL_input_raw
+- GPIO158 / ePWM7B -> PWM-DAC4 -> HIL AI6 -> FR_input_raw
+
+Testirane komande:
+
+- 0 A  -> compare približno 1
+- 4 A  -> compare približno 67
+- 8 A  -> compare približno 133
+
+Primer potvrđenog rezultata za 4 A:
+
+- g_command_fl_a = 4.0
+- g_command_fr_a = 4.0
+- g_hardware_pwm_fl_compare = 67
+- g_hardware_pwm_fr_compare = 67
+- HIL prima signal na AI5/AI6.
+
+PWM-DAC izlaz ima mali nulti offset, približno 0.05 V po kanalu.
+U HIL modelu je uvedena korekcija offseta pre gain-a.
+
+Približna korekcija koja je korišćena:
+
+- FL: raw - približno 0.0505 V
+- FR: raw - približno 0.0515 V
+- gain približno 19
+- limit 0–60 A
+
+
+2.2. HIL404 -> kontroler
+
+Originalno planirani kanali za driver current bili su:
+
+- AO10 -> ADCINC5 -> FL current
+- AO13 -> ADCINC4 -> FR current
+
+Na tim kanalima je kontroler stalno čitao:
+
+- raw = 4095
+- voltage = 3.0 V
+- current = 60 A
+- high_rail_mask = 3
+
+Zbog toga originalni AO10/AO13 put trenutno NIJE upotrebljiv.
+
+Izvršeni su dijagnostički testovi na drugim kanalima.
+
+Uspešan direktan test:
+
+- HIL signal = 0.2
+- Typhoon AO scaling = 1.0
+- offset = 0.0
+- očekivani fizički izlaz = 0.2 V
+
+Rezultat preko AO1/AO2:
+
+- raw FL = 271
+- raw FR = 277
+- voltage FL ≈ 0.199 V
+- voltage FR ≈ 0.203 V
+- current FL ≈ 4.00 A
+- current FR ≈ 4.06 A
+
+Rezultat preko AO5/AO6:
+
+- raw FL ≈ 273–277
+- raw FR ≈ 272–273
+- voltage ≈ 0.20 V
+- current ≈ 4.0 A
+- high_rail_mask = 0
+
+Time je potvrđeno da HIL analogni izlazi, fizičke veze, ADC trigger,
+ADC konverzija i firmware skaliranje rade.
+
+
+============================================================
+3. VAŽNO: TYPHOON AO SCALING
+============================================================
+
+Typhoon analog-output parametar "scaling" u ovom slučaju radi kao:
+
+    AO_voltage = model_signal / scaling + offset
+
+Ne koristiti 0.05 kao Typhoon scaling za struju od 4 A.
+To daje 4 / 0.05 = 80 V i izlaz se ograniči na 3 V.
+
+Za mapiranje:
+
+    0 A  -> 0 V
+    60 A -> 3 V
+
+ispravno je:
+
+    scaling = 20.0 A/V
+    offset  = 0.0 V
+
+jer:
+
+    4 A / 20 = 0.2 V
+
+Firmware zatim koristi recipročni odnos:
+
+    current = voltage / 0.05 V/A
+
+
+============================================================
+4. TRENUTNA TRACTION-ONLY HIL KONFIGURACIJA
+============================================================
+
+Potvrđena radna konfiguracija za driver-current kanale:
+
+- AO5 -> iq_driver_FL_mag
+  scaling = 20.0
+  offset = 0.0
+  limits = 0...3 V
+
+- AO6 -> iq_driver_FR_mag
+  scaling = 20.0
+  offset = 0.0
+  limits = 0...3 V
+
+Potvrđeni rezultat sa stvarnim internim HIL signalima:
+
+HIL:
+- iq_driver_FL = 4.0
+- iq_driver_FR = 4.0
+- iq_driver_FL_mag = 4.0
+- iq_driver_FR_mag = 4.0
+
+CCS:
+- raw ≈ 272–273
+- voltage ≈ 0.199–0.200 V
+- measured current ≈ 3.97–4.00 A
+- high_rail_mask = 0
+- fault_flags = 0
+
+Primer poslednjeg dobrog rezultata:
+
+- g_measured_iq_driver_fl_a ≈ 3.98 A
+- g_measured_iq_driver_fr_a ≈ 3.98 A
+- g_hardware_iq_driver_fl_raw = 273
+- g_hardware_iq_driver_fr_raw = 273
+- g_hardware_iq_driver_high_rail_mask = 0
+- g_fault_flags = 0
+
+
+============================================================
+5. TRENUTNO MAPIRANJE U hardware_io.c
+============================================================
+
+Za traction-only test driver-current ulazi se privremeno čitaju preko
+kanala koji su originalno bili namenjeni yaw signalima:
+
+    adc_iq_driver_fl_raw = adc_yaw_rate_raw;
+    adc_iq_driver_fr_raw = adc_yaw_angle_raw;
+
+Fizičko značenje:
+
+- AO5 -> ADCC ADCIN2 -> FL driver-current magnitude
+- AO6 -> ADCB ADCIN2 -> FR driver-current magnitude
+
+Originalno čitanje AO10/AO13 treba ostaviti isključeno/komentarisano
+dok se njihovi pinovi i fizičke veze ne provere.
+
+Zbog ove privremene zamene sledeće CCS vrednosti NISU stvarni yaw:
+
+- inputs.yaw_rate_rad_s
+- inputs.yaw_angle_rad
+
+One trenutno samo predstavljaju iste raw ADC rezultate koji se koriste
+za driver-current signale.
+
+
+============================================================
+6. SLIP I FORCE KANALI
+============================================================
+
+Slip kanali:
+
+- AO1 -> road_surface_model.slip_fl
+- AO2 -> road_surface_model.slip_fr
+
+Kontroler dobija razumne slip vrednosti i traction algoritam može da ih
+koristi.
+
+Poslednji nominalni rezultat pri uključenom sistemu i mu_FL = mu_FR = 1:
+
+- slip FL ≈ 0.011–0.012
+- slip FR ≈ 0.015–0.017
+
+To je ispod praga za aktiviranje traction controllera.
+
+Postoji mali analogni zero-offset:
+HIL interni slip može biti približno nula, dok CCS vidi oko
+0.01–0.02. Potrebna je kasnija kalibracija nultog napona svakog kanala.
+
+Force kanali:
+
+- AO3 -> Fx_FL
+- AO4 -> Fx_FR
+
+Komunikacija radi, ali kada HIL interna sila iznosi približno 0 N,
+CCS može pokazivati oko 50–70 N.
+
+To odgovara analognom offsetu reda 15 mV i treba ga kalibrisati.
+Force signali nisu potrebni za trenutni traction-only algoritam jer je
+yaw controller isključen.
+
+NAPOMENA:
+Tačne Typhoon scaling vrednosti za slip i force treba proveriti i
+dokumentovati poređenjem HIL internih signala sa CCS vrednostima.
+Prethodno su korišćene vrednosti:
+
+- AO1/AO2: scaling 1.5, offset 1.5
+- AO3/AO4: scaling 0.025, offset 1.5
+
+Pošto je potvrđeno da Typhoon koristi deljenje signal/scaling,
+preporučene teorijske vrednosti za proveru su:
+
+- slip u opsegu -1...1:
+  scaling = 0.6666667, offset = 1.5
+
+- force signal u N:
+  scaling = 4000.0, offset = 1.5
+
+- force signal u kN:
+  scaling = 4.0, offset = 1.5
+
+Pre konačnog menjanja proveriti da li Fx_FL/Fx_FR u modelu predstavljaju
+N ili kN.
+
+
+============================================================
+7. STATUS KONTROLNOG ALGORITMA
+============================================================
+
+Traction controller koristi:
+
+- SLIP_REF = 0.12
+- SLIP_ON_THRESHOLD = 0.14
+- SLIP_OFF_THRESHOLD = 0.125
+- SLIP_KP_IQ = 120.0
+
+Logika:
+
+- kada slip pređe 0.14, odgovarajući kanal se aktivira;
+- ostaje aktivan dok slip ne padne ispod 0.125;
+- redukcija je:
+
+    delta_iq = 120 * (slip - 0.12)
+
+- safety allocator računa:
+
+    iq_safe = iq_driver - delta_iq_slip
+
+- izlaz se ograničava na 0...iq_driver.
+
+Nominalni slučaj je potvrđen:
+
+- slip FL/FR ispod 0.14
+- tc_active treba da bude 0
+- delta_iq treba da bude 0
+- iq_safe približno prati iq_driver
+
+Poslednji nominalni rezultat:
+
+- iq_driver FL ≈ 3.98 A
+- iq_driver FR ≈ 3.98 A
+- iq_safe FL ≈ 3.99 A
+- iq_safe FR ≈ 3.99 A
+- PWM compare ≈ 66–67
+
+To je očekivano ponašanje bez proklizavanja.
+
+
+============================================================
+8. YAW CONTROLLER
+============================================================
+
+Yaw controller mora ostati privremeno isključen u controller.c zato što
+AO5/AO6 više ne prenose yaw rate i yaw angle, već driver-current
+signale.
+
+Očekivana privremena struktura:
+
+    TractionController_step(...);
+
+    /* Privremeno isključeno za traction-only HIL test. */
+    /* YawController_step(inputs, outputs); */
+
+    SafetyAllocator_step(inputs, outputs);
+
+Pre ponovnog uključivanja yaw controllera potrebno je obezbediti nova
+fizička AO/ADC mapiranja za:
+
+- yaw_rate_rad_s
+- yaw_angle_rad
+
+ili popraviti originalne AO10/AO13 kanale i vratiti struje na njih.
+
+
+
+============================================================
+10. ADC OVERFLOW TOKOM CCS DEBUGOVANJA
+============================================================
+
+Povremeno je viđen:
+
+    fault_flags = 256 = 0x0100
+    CONTROLLER_FAULT_ADC_OVERFLOW
+
+Najverovatniji razlog je što ePWM1 ostaje u FREE_RUN režimu dok CCS
+zaustavi CPU.
+
+Predložena debug promena:
+
+Umesto:
+
+    EPWM_EMULATION_FREE_RUN
+
+koristiti za ePWM1 ADC trigger:
+
+    EPWM_EMULATION_STOP_AFTER_FULL_CYCLE
+
+Takođe pre starta očistiti ADC interrupt i overflow status.
+
+Poslednji stabilni testovi su ipak davali:
+
+- g_fault_flags = 0
+- high_rail_mask = 0
+
+
+============================================================
+11. ŠTA JOŠ TREBA URADITI
+============================================================
+
+PRIORITET 1 – deterministički softverski test traction algoritma -> moze a i ne mora
+
+Testirati poznate ulaze i proveriti tačne izlaze:
+
+A) Bez proklizavanja:
+- slip FL = 0.10
+- slip FR = 0.10
+- iq driver = 20 A / 20 A
+- očekivano: iq safe = 20 A / 20 A
+
+B) Proklizava FL:
+- slip FL = 0.20
+- slip FR = 0.10
+- očekivano:
+  delta FL = 9.6 A
+  iq safe FL = 10.4 A
+  iq safe FR = 20 A
+
+C) Proklizava FR:
+- slip FL = 0.10
+- slip FR = 0.20
+- očekivano:
+  iq safe FL = 20 A
+  iq safe FR = 10.4 A
+
+D) Oba točka:
+- slip FL = 0.25
+- slip FR = 0.25
+- delta po kanalu = 15.6 A
+- iq safe = 4.4 A / 4.4 A
+
+E) Histereza:
+- 0.20 -> uključivanje
+- 0.13 -> ostaje uključeno
+- 0.12 -> isključivanje
+
+Pratiti:
+
+- g_outputs.delta_iq_slip_fl_a
+- g_outputs.delta_iq_slip_fr_a
+- g_outputs.iq_safe_fl_a
+- g_outputs.iq_safe_fr_a
+- g_outputs.tc_active
+- g_outputs.safety_active
+- g_outputs.fault_active
+- g_outputs.fault_flags
+- g_hardware_pwm_fl_compare
+- g_hardware_pwm_fr_compare
+
+
+PRIORITET 2 – potvrda stvarnog kontroler izlaza u HIL-u
+
+Porediti:
+
+CCS:
+- g_outputs.iq_safe_fl_a
+- g_outputs.iq_safe_fr_a
+- g_hardware_pwm_fl_compare
+- g_hardware_pwm_fr_compare
+
+HIL:
+- FL_input_raw
+- FR_input_raw
+- iq_ref_FL_safe1
+- iq_ref_FR_safe1
+
+Već je primećeno da HIL rekonstruisana vrednost može biti približno
+9–10% niža od zadate, pa je potrebna kalibracija PWM-DAC izlaza u više
+tačaka:
+
+- 0 A
+- 4 A
+- 10 A
+- 20 A
+- 40 A
+
+
+PRIORITET 3 – zatvoreni HIL traction test
+
+Redosled:
+
+1. mu_FL = mu_FR = 1
+2. jednake male reference
+3. proveriti da tc_active ostaje 0 dok je slip < 0.14
+4. postepeno smanjivati mu samo jednog točka
+5. proveriti sekvencu:
+
+   slip pređe 0.14
+   -> tc_active = 1
+   -> delta_iq odgovarajućeg točka raste
+   -> iq_safe tog točka pada
+   -> HIL iq_ref_safe pada
+   -> slip počinje da pada
+
+6. ponoviti za drugi točak
+
+
+PRIORITET 4 – kalibracija analognih ulaza
+
+- izmeriti/prosečiti zero-offset AO1, AO2, AO3 i AO4;
+- uvesti zasebne FL/FR offsete;
+- potvrditi Typhoon scaling za slip i force;
+- ukloniti odstupanje HIL 0 -> CCS slip 0.01–0.02;
+- ukloniti odstupanje HIL Fx 0 -> CCS 50–70 N.
+
+
+PRIORITET 5 – konačno mapiranje
+
+- dijagnostikovati AO10/AO13 i ADCINC5/ADCINC4;
+- vratiti driver-current signale na posebne kanale;
+- vratiti AO5/AO6 na yaw rate i yaw angle;
+- ponovo uključiti YawController_step();
+- testirati coordinated traction + yaw control.
+
+PRIORITET 6 - dodavanje yaw kontrolera u kontrolnu logiku
+
+PRIORITET 7 - kada sve radi testirati naprednije kontrolere sa grana feature/yaw-controller-v2, feature/traction-controller-v2 i feature/coordinated-controller-v2
+Najbolje jedan po jedan integrisati pa videti, kako su nezavisni bice lakse otkloniti gresku i prilagoditi ih ako treba
