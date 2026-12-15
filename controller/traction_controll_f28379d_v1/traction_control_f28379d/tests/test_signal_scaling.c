@@ -121,15 +121,22 @@ static void testClampingAndRangeDetection(void)
     checkNear("iq high clamp", Scaling_adcToIqA(4095U), 60.0f, 0.001f);
 
     checkUint("3.0 V accepted", Scaling_isAdcRawInHilRange(voltageToRaw(3.0f)), 1U);
-    checkUint("3.3 V rejected", Scaling_isAdcRawInHilRange(4095U), 0U);
+    /* ADC full scale is ADC_VREF_V (3.0 V), so an over-range HIL output
+     * shows up as a raw value at the high rail. */
+    checkUint("high rail detected", Scaling_isAdcRawAtHighRail(4095U), 1U);
+    checkUint("below high rail", Scaling_isAdcRawAtHighRail(voltageToRaw(2.9f)), 0U);
 }
 
 static void testPwmEncoding(void)
 {
-    checkUint("PWM 0 A", Scaling_iqToPwmCompare(0.0f), 0U);
+    /* The PWM-DAC never runs at 0 % or 100 % duty: compare is kept in
+     * [PWMDAC_COMPARE_MIN, PWMDAC_COMPARE_MAX]. */
+    checkUint("PWM 0 A", Scaling_iqToPwmCompare(0.0f), PWMDAC_COMPARE_MIN);
+    checkUint("PWM 4 A", Scaling_iqToPwmCompare(4.0f), 67U);
     checkUint("PWM 30 A", Scaling_iqToPwmCompare(30.0f), 500U);
-    checkUint("PWM 60 A", Scaling_iqToPwmCompare(60.0f), 1000U);
-    checkUint("PWM upper clamp", Scaling_iqToPwmCompare(80.0f), 1000U);
+    checkUint("PWM 60 A", Scaling_iqToPwmCompare(60.0f), PWMDAC_COMPARE_MAX);
+    checkUint("PWM upper clamp", Scaling_iqToPwmCompare(80.0f), PWMDAC_COMPARE_MAX);
+    checkUint("PWM lower clamp", Scaling_iqToPwmCompare(-5.0f), PWMDAC_COMPARE_MIN);
 }
 
 int main(void)
